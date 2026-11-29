@@ -1,6 +1,6 @@
+import type { Result, SearchForm, SerpOrganicResult } from "./types.js";
 import { getJson } from "serpapi";
 import { requireEnv, PAGE_SIZE, safePage } from "./shared.ts";
-import type { Result, SearchForm, SerpOrganicResult } from "./types.js";
 
 function extractYear(summary: string | null | undefined): number | null {
   if (!summary) return null;
@@ -25,7 +25,7 @@ export async function googleSearch({
   page,
 }: SearchForm): Promise<Result[]> {
   const apiKey = requireEnv("SERPAPI_KEY");
-  if (apiKey === "") throw new Error("SERPAPI_KEY is not set");
+  if (apiKey === "") return;
   const currentPage = safePage(page);
   const q = [
     searchStr.trim(),

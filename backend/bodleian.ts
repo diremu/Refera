@@ -11,7 +11,7 @@ const first = (v: string | string[] | null | undefined): string | null =>
 const stripTags = (s: string | null | undefined): string | null =>
   s?.replace(/<[^>]*>/g, "") ?? null;
 
-export function parseBodleianDate(
+ function parseBodleianDate(
   raw: string | string[] | null | undefined,
 ): DateInfo {
   const text = ([] as string[])
@@ -34,11 +34,11 @@ export function parseBodleianDate(
     approximate,
   });
 
-  // 1. Explicit A.D. year wins over calendar-era noise ("savata 1883 / A.D. 1827")
+  // Explicit A.D. year wins over calendar-era noise ("savata 1883 / A.D. 1827")
   const ad = text.match(/A\.?\s?D\.?\s*(\d{3,4})/i);
   if (ad) return make(Number(ad[1]), Number(ad[1]));
 
-  // 2. Centuries: "16th century", "15th and 16th century", "15th century, end"
+  // Centuries: "16th century", "15th and 16th century", "15th century, end"
   if (/century/i.test(text)) {
     const nums = [...text.matchAll(/(\d{1,2})(?:st|nd|rd|th)/gi)].map((m) =>
       Number(m[1]),
@@ -48,7 +48,7 @@ export function parseBodleianDate(
     }
   }
 
-  // 3. Short range: "1677-78" -> 1677-1678
+  // Short range: "1677-78" -> 1677-1678
   const short = text.match(/\b(\d{4})\s*[-–]\s*(\d{2})\b(?!\d)/);
   if (short) {
     const start = Number(short[1]);
@@ -56,13 +56,13 @@ export function parseBodleianDate(
     return make(start, end >= start ? end : start);
   }
 
-  // 4. Any 3-4 digit numbers: "888", "1476–1500", "c.1660-1684", "[c. 1640]"
+  // Any 3-4 digit numbers: "888", "1476–1500", "c.1660-1684", "[c. 1640]"
   const years = [...text.matchAll(/\b(\d{3,4})\b/g)]
     .map((m) => Number(m[1]))
     .filter((y) => y >= 1 && y <= MAX_YEAR);
   if (years.length) return make(Math.min(...years), Math.max(...years));
 
-  return { ...empty, date: text }; // unparseable, still show the raw text
+  return { ...empty, date: text };
 }
 
 export default async function bodleianSearch({
@@ -71,6 +71,7 @@ export default async function bodleianSearch({
   page,
 }: SearchForm): Promise<Result[]> {
   const baseUrl = requireEnv("BODLEIAN_API");
+  if (baseUrl === '') return;
 
   const { yearStart, yearEnd } = eraObject ?? {
     yearStart: null,
@@ -103,6 +104,7 @@ export default async function bodleianSearch({
   const contentType = res.headers.get("content-type") ?? "";
   if (!contentType.includes("json")) {
     throw new Error("Bodleian API returned a non-JSON response");
+    return;
   }
 
   const data = (await res.json()) as BodleianResponse;

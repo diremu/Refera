@@ -1,6 +1,6 @@
+import type { Result, SearchForm, EraObject, OpenAlexResult } from "./types.js";
 import { disciplines } from "./disciplines.ts";
 import { requireEnv, toParams, PAGE_SIZE, safePage } from "./shared.ts";
-import type { Result, SearchForm, EraObject, OpenAlexResult } from "./types.js";
 
 const pad = (y: number) => String(y).padStart(4, "0");
 
@@ -31,9 +31,9 @@ function parseEra(
       ? Math.min(eraObject.yearEnd, now)
       : from !== null
         ? now
-        : null; // an open end means "up to this year"
+        : null;
 
-  if (from === null && to === null) return null; // "All Eras"
+  if (from === null && to === null) return null;
   if (from !== null && to !== null && from > to) return { from: to, to: from };
   return { from, to };
 }
@@ -45,8 +45,10 @@ export async function openAlexSearch({
   page,
   discipline,
 }: SearchForm): Promise<Result[]> {
-  const filters: string[] = [];
+  const apiKey = requireEnv("OPENALEX_KEY");
+  if apiKey === '' return;
 
+  const filters: string[] = [];
   const range = parseEra(eraObject);
   if (range?.from != null)
     filters.push(`from_publication_date:${pad(range.from)}-01-01`);
@@ -59,7 +61,6 @@ export async function openAlexSearch({
     ? disciplines[discipline]
     : undefined;
   if (Number.isInteger(fieldId)) filters.push(`topics.field.id:${fieldId}`);
-  const apiKey = requireEnv("OPENALEX_KEY");
   const params = toParams({
     search: searchStr.trim(),
     per_page: PAGE_SIZE,

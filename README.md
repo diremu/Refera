@@ -3,7 +3,7 @@
 Refera is a search tool that finds academic papers, articles and archive material across several platforms at once, so students and researchers don't have to search each one separately.
 
 ![Refera screenshot](docs/screenshot.png)
-![alt text](image.png)
+![Refera homepage](image.png)
 
 ## Features
 
@@ -54,28 +54,18 @@ cd ../frontend && npm install
 ### 2. Configure environment variables
 
 Create `backend/.env`:
-
-```env
-PORT=3000
-SERPAPI_KEY=your_serpapi_key
-OPENALEX_KEY=your_openalex_key
-OPENALEX_API=https://api.openalex.org
-BODLEIAN_API=https://digital.bodleian.ox.ac.uk
-SERPAPI_DAILY_CAP=50
-```
-
-Never commit `.env`. It should be listed in `.gitignore`. Use `.env.example` to show other developers which variables are needed.
+Look at `env.example` to know which variables are needed for the app to work.
 
 ### 3. Run it
 
 ```bash
 # terminal 1
 cd backend
-npm run dev     # [replace with your actual script]
+npm run start  # this is going to setup nodemon! If you prefer to set it up without it, run npm run dev
 
 # terminal 2
 cd frontend
-npm run dev     # [replace with your actual script]
+npm run dev
 ```
 
 The frontend expects the API at `http://localhost:3000`.
@@ -102,8 +92,8 @@ Returns the list of discipline names for the filter dropdown.
 
 ## Limitations
 
-- **Discipline and article-type filters** only apply to OpenAlex. Google Scholar and Bodleian have no equivalent.
-- **"Articles only"** filters by OpenAlex's article type. This approximates peer review but doesn't guarantee it.
+- **Discipline and article-type filters** only apply to OpenAlex. Google Scholar and Bodleian only have approximate equivalents.
+- **"Articles only"** filters by article type. This approximates peer review but doesn't guarantee it.
 - **Digital Bodleian** holds mostly historical manuscripts, prints and ephemera, so modern eras often return nothing from it.
 - **Google Scholar results** come through SerpApi, which has a limited quota, so heavy use hits the daily cap.
 
