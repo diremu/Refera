@@ -2,7 +2,6 @@
 
 Refera is a search tool that finds academic papers, articles and archive material across several platforms at once, so students and researchers don't have to search each one separately.
 
-![Refera screenshot](docs/screenshot.png)
 ![Refera homepage](image.png)
 
 ## Features
