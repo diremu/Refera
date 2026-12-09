@@ -6,7 +6,7 @@ import rateLimit from 'express-rate-limit'
 import { googleSearch } from './google.ts'
 import bodleianSearch from './bodleian.ts'
 import {openAlexSearch} from './openalex.ts'
-import { makeKey, cached } from './cache.ts'
+import { makeKey, cached } from './cache.js'
 import {disciplines} from './disciplines.ts'
 import {
   changePassword,
