@@ -10,7 +10,7 @@ import {
   signOutUser,
 } from './store/userSlice';
 import AuthNavbar from './components/AuthNavbar';
-import { FaUserEdit, FaBookmark, FaSearch, FaSignOutAlt, FaUserCheck, FaArrowLeft, FaCheck } from 'react-icons/fa';
+import { FaUserEdit, FaBookmark, FaSearch, FaSignOutAlt, FaUserCheck, FaCheck } from 'react-icons/fa';
 
 const UserProfile = () => {
   const user = useSelector(selectUser);

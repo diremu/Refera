@@ -3,8 +3,8 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction } from "express";
 import emailjs from '@emailjs/browser';
-import { users, savedReferences, searchHistory } from "./db.ts";
-import { requireEnv } from "./shared.ts";
+import { users, savedReferences, searchHistory } from "./db.js";
+import { requireEnv } from "./shared.js";
 import type { PublicUser, SessionPayload, UserDoc } from "./types.ts";
 
 export const SESSION_COOKIE = "refera_session";

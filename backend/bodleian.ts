@@ -1,5 +1,5 @@
 import type { Result, SearchForm, BodleianResponse } from "./types.js";
-import { requireEnv, toParams, PAGE_SIZE, safePage } from "./shared.ts";
+import { requireEnv, toParams, PAGE_SIZE, safePage } from "./shared.js";
 
 type DateInfo = Result["date"];
 

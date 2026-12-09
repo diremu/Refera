@@ -1,6 +1,6 @@
-import type { Result, SearchForm, EraObject, OpenAlexResult } from "./types.js";
-import { disciplines } from "./disciplines.ts";
-import { requireEnv, toParams, PAGE_SIZE, safePage } from "./shared.ts";
+import type { Result, SearchForm, EraObject, OpenAlexResult, OpenAlexResponse } from "./types.js";
+import { disciplines } from "./disciplines.js";
+import { requireEnv, toParams, PAGE_SIZE, safePage } from "./shared.js";
 
 const pad = (y: number) => String(y).padStart(4, "0");
 
@@ -88,18 +88,18 @@ export async function openAlexSearch({
     throw new Error(`OpenAlex request failed with status ${res.status}`);
   }
 
-  const data = await res.json();
-  return (data.results ?? []).map((re: OpenAlexResult) => {
+  const data: OpenAlexResponse = (await res.json()) as OpenAlexResponse
+  return (data.results ?? []).map((re) => {
     const year = re.publication_year ?? null;
     const venue = re.primary_location?.source?.display_name;
     const authors = (re.authorships ?? [])
       .map((a: any) => a.author?.display_name ?? a.raw_author_name)
-      .filter(Boolean);
+      .filter((name): name is string => Boolean(name));
     const byline = authors.slice(0, 3).join(", ");
     const where = [venue, year].filter(Boolean).join(", ");
 
     return {
-      id: re.id.split("/").pop(),
+      id: re.id.split("/").pop() ?? re.id,
       source: "OpenAlex",
       title: re.title ?? re.display_name ?? "Untitled",
       url: re.doi ?? re.primary_location?.landing_page_url ?? re.id,
@@ -114,7 +114,7 @@ export async function openAlexSearch({
         approximate: false,
       },
       doi: re.doi?.replace("https://doi.org/", "") ?? undefined,
-      type: re.type,
+      type: re.type ?? undefined,
     };
   });
 }

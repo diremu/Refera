@@ -1,6 +1,6 @@
 import type { Result, SearchForm, SerpOrganicResult } from "./types.js";
 import { getJson } from "serpapi";
-import { requireEnv, PAGE_SIZE, safePage } from "./shared.ts";
+import { requireEnv, PAGE_SIZE, safePage } from "./shared.js";
 
 function extractYear(summary: string | null | undefined): number | null {
   if (!summary) return null;

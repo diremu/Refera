@@ -43,7 +43,7 @@ export interface OpenAlexResult {
     display_name: string;
     authorships: string[];
     publication_year: number | null;
-    publication_date: Date | null;
+    publication_date: string | null;
     cited_by_count: number | null;
     abstract_inverted_index: Record<string, number[]> | null;
     primary_location: {
@@ -73,6 +73,14 @@ export interface SerpOrganicResult {
     authors?: { name: string }[];
   };
   inline_links?: { cited_by?: { total?: number } };
+}
+
+export interface OpenAlexResponse {
+  meta: {
+    count: number;
+    page: number;
+  },
+  results: OpenAlexResult[];
 }
 
 export interface BodleianMember {
