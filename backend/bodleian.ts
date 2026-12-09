@@ -71,7 +71,7 @@ export default async function bodleianSearch({
   page,
 }: SearchForm): Promise<Result[]> {
   const baseUrl = requireEnv("BODLEIAN_API");
-  if (baseUrl === '') return;
+  if (baseUrl === '') throw new Error("BODLEIAN_API is not set in environment variables.");
 
   const { yearStart, yearEnd } = eraObject ?? {
     yearStart: null,
@@ -104,7 +104,6 @@ export default async function bodleianSearch({
   const contentType = res.headers.get("content-type") ?? "";
   if (!contentType.includes("json")) {
     throw new Error("Bodleian API returned a non-JSON response");
-    return;
   }
 
   const data = (await res.json()) as BodleianResponse;

@@ -1,55 +1,85 @@
 import { IoIosNotifications } from "react-icons/io";
 import { useState } from "react";
+import { useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
+import { selectUser, selectIsAuthenticated } from "../store/userSlice";
 
 function Navbar() {
   const [active, setActive] = useState<"search" | "passage" | "workbench">(
     "search",
   );
+  const user = useSelector(selectUser);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const navigate = useNavigate();
+
   return (
     <>
-      <nav className="px-12 py-2 flex justify-between items-center w-full border-b-[1.5px] border-gray-200 ">
+      <nav className="px-4 md:px-12 py-2 flex justify-between items-center w-full border-b-[1.5px] border-gray-200">
         <div className="flex items-center space-x-4 h-20">
-          <div id="title-bar" className="flex items-center space-x-2">
-            <img src="/popup-bg.jpg" className="w-10 h-10 rounded-md" />
-            <h1 className="font-newsreader text-4xl py-0 pr-2">Refera</h1>
+          <Link to="/" id="title-bar" className="flex items-center space-x-2">
+            <img src="/popup-bg.jpg" className="w-10 h-10 rounded-md" alt="Refera Logo" />
+            <h1 className="font-newsreader text-4xl py-0 pr-2 text-[#0f172a]">Refera</h1>
             <span className="font-jbmono text-[#64748b] text-center uppercase md:text-[14px] text-[12px]">
               Reference Finder
             </span>
-          </div>
+          </Link>
         </div>
+
         <ul className="hidden md:flex items-center space-x-4 font-grotesk h-full list-none">
           <li
-            className={`text-wrap hover:bg-[#f1f5f9] text-[#64748b] hover:text-[#1e293b] h-full flex items-center text-[18px] text-center transition-colors duration-150 rounded-md px-2 py-2 ${active === "search" ? "bg-[#eff4ff] text-[#0f172a]" : ""}`}
-            onClick={() => setActive("search")}
+            className={`cursor-pointer text-wrap hover:bg-[#f1f5f9] text-[#64748b] hover:text-[#1e293b] h-full flex items-center text-[18px] text-center transition-colors duration-150 rounded-md px-3 py-2 ${active === "search" ? "bg-[#eff4ff] text-[#0f172a] font-semibold" : ""}`}
+            onClick={() => {
+              setActive("search");
+              navigate("/");
+            }}
           >
             Search Corpus
           </li>
           <li
-            className={`text-wrap hover:bg-[#f1f5f9] text-[#64748b] hover:text-[#1e293b] h-full flex items-center text-[18px] text-center transition-colors duration-150 rounded-md px-2 py-2 ${active === "passage" ? "bg-[#eff4ff] text-[#0f172a]" : ""}`}
+            className={`cursor-pointer text-wrap hover:bg-[#f1f5f9] text-[#64748b] hover:text-[#1e293b] h-full flex items-center text-[18px] text-center transition-colors duration-150 rounded-md px-3 py-2 ${active === "passage" ? "bg-[#eff4ff] text-[#0f172a] font-semibold" : ""}`}
             onClick={() => setActive("passage")}
           >
             Passage Finder
           </li>
           <li
-            className={`text-wrap hover:bg-[#f1f5f9] text-[#64748b] hover:text-[#1e293b] h-full flex items-center text-[18px] text-center transition-colors duration-150 rounded-md px-2 py-2 ${active === "workbench" ? "bg-[#eff4ff] text-[#0f172a]" : ""}`}
+            className={`cursor-pointer text-wrap hover:bg-[#f1f5f9] text-[#64748b] hover:text-[#1e293b] h-full flex items-center text-[18px] text-center transition-colors duration-150 rounded-md px-3 py-2 ${active === "workbench" ? "bg-[#eff4ff] text-[#0f172a] font-semibold" : ""}`}
             onClick={() => setActive("workbench")}
           >
             Workbench
           </li>
         </ul>
+
         <div>
           <ul className="flex items-center space-x-4">
             <li>
-              <IoIosNotifications className="w-8 h-8" />
+              <button aria-label="Notifications" className="p-1 hover:bg-gray-100 rounded-full text-gray-600 transition-colors">
+                <IoIosNotifications className="w-7 h-7" />
+              </button>
             </li>
             <li>
-              <button>
-                <img
-                  src="/popup-bg.jpg"
-                  alt="User"
-                  className="w-14 h-auto rounded-3xl border-3 border-gray-400"
-                />
-              </button>
+              {isAuthenticated && user ? (
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-2 group p-1 rounded-full hover:bg-gray-100 transition-all"
+                  title={`Logged in as ${user.name} (@${user.username}) - Go to Profile`}
+                >
+                  <img
+                    src={user.avatar || "/popup-bg.jpg"}
+                    alt={user.name}
+                    className="w-11 h-11 rounded-full border-2 border-gray-400 group-hover:border-[#000722] object-cover transition-colors"
+                  />
+                  <span className="hidden lg:inline text-sm font-semibold font-grotesk text-[#0f172a] pr-1">
+                    {user.name}
+                  </span>
+                </Link>
+              ) : (
+                <Link
+                  to="/signin"
+                  className="py-2 px-4 bg-[#000722] text-white text-sm font-semibold font-grotesk rounded-md hover:bg-[#1e293b] transition-colors"
+                >
+                  Sign In
+                </Link>
+              )}
             </li>
           </ul>
         </div>

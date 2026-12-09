@@ -46,7 +46,7 @@ export async function openAlexSearch({
   discipline,
 }: SearchForm): Promise<Result[]> {
   const apiKey = requireEnv("OPENALEX_KEY");
-  if apiKey === '' return;
+  if (apiKey === '') throw new Error("OpenAlex API key is not set in environment variables.");
 
   const filters: string[] = [];
   const range = parseEra(eraObject);

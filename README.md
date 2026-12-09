@@ -53,8 +53,18 @@ cd ../frontend && npm install
 
 ### 2. Configure environment variables
 
-Create `backend/.env`:
-Look at `env.example` to know which variables are needed for the app to work.
+Create `backend/.env` from `backend/.env.example` and fill in:
+
+- `SERPAPI_KEY`, `OPENALEX_KEY`, `BODLEIAN_API`, `OPENALEX_API` — search sources
+- `MONGODB_URI`, `DB_NAME` — user accounts and profile storage
+- `JWT_SECRET` — a long random string used to sign session cookies
+- `CORS_ORIGIN` — frontend origin(s), for example `http://localhost:5173`
+
+Generate a secret with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
 
 ### 3. Run it
 
@@ -68,7 +78,7 @@ cd frontend
 npm run dev
 ```
 
-The frontend expects the API at `http://localhost:3000`.
+The frontend dev server proxies `/auth`, `/user`, `/search` and `/disciplines` to `http://localhost:5000`, so no extra config is needed locally. To point at a deployed API instead, set `VITE_API_URL` in `frontend/.env`.
 
 ## API
 
@@ -90,6 +100,40 @@ Returns `{ results, errors }`, where `errors` lists any sources that failed, as 
 
 Returns the list of discipline names for the filter dropdown.
 
+### Auth and users
+
+Sessions are JWTs stored in an `httpOnly`, `SameSite=Lax` cookie (`refera_session`). All handlers accept `Authorization: Bearer <token>` as well.
+
+| Method | Path | Body | Auth | Notes |
+| --- | --- | --- | --- | --- |
+| `POST` | `/auth/signup` | `{ username, email, password }` | — | Creates the account and signs in |
+| `POST` | `/auth/signin` | `{ email, password, remember? }` | — | `remember: true` keeps the cookie for 30 days; otherwise it is a browser-session cookie |
+| `POST` | `/auth/signout` | — | — | Clears the cookie |
+| `GET` | `/auth/me` | — | ✓ | Returns the signed-in user, used to restore sessions on load |
+| `POST` | `/auth/change-password` | `{ currentPassword, newPassword }` | ✓ | |
+| `PATCH` | `/user/profile` | any of `name, username, email, role, bio, avatar` | ✓ | Returns the updated user |
+| `DELETE` | `/user/account` | — | ✓ | Deletes the account and its saved data |
+
+Successful auth responses look like:
+
+```json
+{
+  "user": {
+    "id": "…",
+    "username": "diremu",
+    "name": "Diremu",
+    "email": "…",
+    "role": "Academic Researcher",
+    "bio": "",
+    "avatar": "/popup-bg.jpg",
+    "joinedDate": "December 2026",
+    "savedReferencesCount": 0,
+    "searchHistoryCount": 0,
+    "createdAt": "2026-12-08T10:46:07.231Z"
+  }
+}
+```
+
 ## Limitations
 
 - **Discipline and article-type filters** only apply to OpenAlex. Google Scholar and Bodleian only have approximate equivalents.
@@ -102,6 +146,7 @@ Returns the list of discipline names for the filter dropdown.
 - [ ] Pagination across all sources
 - [ ] Startup validation of required environment variables
 - [ ] Tests for the adapters and deduplication
+- [x] Creation of User Profiles and Storage in a Database
 
 ## Contributing
 

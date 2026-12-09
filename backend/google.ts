@@ -25,7 +25,7 @@ export async function googleSearch({
   page,
 }: SearchForm): Promise<Result[]> {
   const apiKey = requireEnv("SERPAPI_KEY");
-  if (apiKey === "") return;
+  if (apiKey === "") throw new Error("SERPAPI KEY is not set in environment variables.");
   const currentPage = safePage(page);
   const q = [
     searchStr.trim(),

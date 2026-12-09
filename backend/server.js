@@ -1,12 +1,35 @@
 import express from 'express'
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
 import dotenv from 'dotenv'
+import rateLimit from 'express-rate-limit'
 import { googleSearch } from './google.ts'
 import bodleianSearch from './bodleian.ts'
 import {openAlexSearch} from './openalex.ts'
 import { makeKey, cached } from './cache.js'
-import rateLimit from 'express-rate-limit'
 import {disciplines} from './disciplines.ts'
+import {
+  changePassword,
+  deleteAccount,
+  getCurrentUser,
+  requireAuth,
+  signIn,
+  signOut,
+  signUp,
+  updateProfile,
+} from './user.ts'
+import {connectDb, closeDb} from './db.ts'
+
+dotenv.config()
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many attempts. Wait a few minutes and try again." },
+  skipSuccessfulRequests: true,
+});
 
 const searchLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -17,10 +40,13 @@ const searchLimiter = rateLimit({
   skipFailedRequests: true
 });
 
-dotenv.config()
 const app = express()
-app.use(cors())
+app.use(cors({
+  origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map(o => o.trim()) : true,
+  credentials: true,
+}))
 app.use(express.json())
+app.use(cookieParser())
 
 let day = new Date().toDateString();
 let used = 0;
@@ -40,6 +66,7 @@ const adapters = {
 };
 
 app.get("/disciplines", (req, res) => res.json(["All", ...Object.keys(disciplines)]));
+app.get("/health", (req, res) => res.json({ ok: true }));
 
 app.post('/search', searchLimiter, async (req, res) => {
   const form = req.body
@@ -71,5 +98,28 @@ app.post('/search', searchLimiter, async (req, res) => {
   res.json({ results, errors })
 })
 
+app.post('/auth/signup', authLimiter, signUp)
+app.post('/auth/signin', authLimiter, signIn)
+app.post('/auth/signout', signOut)
+app.get('/auth/me', requireAuth, getCurrentUser)
+app.post('/auth/change-password', requireAuth, authLimiter, changePassword)
+
+app.patch('/user/profile', requireAuth, updateProfile)
+app.delete('/user/account', requireAuth, deleteAccount)
+
 const PORT = process.env.PORT || 4000
-app.listen(PORT, () => console.log(`API running on ${PORT}`))
+
+async function start() {
+  await connectDb();
+  app.listen(PORT, () => console.log(`API running on ${PORT}`))
+}
+
+start().catch((err) => {
+  console.error("Failed to start:", err);
+  process.exit(1);
+});
+
+process.on("SIGTERM", async () => {
+  await closeDb();
+  process.exit(0);
+});

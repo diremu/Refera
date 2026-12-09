@@ -1,3 +1,5 @@
+import type {ObjectId} from "mongodb"
+
 export type SourceName = "Google Scholar" | "OpenAlex" | "Bodleian Library";
 
 export interface EraObject {
@@ -87,4 +89,53 @@ export interface BodleianMember {
 export interface BodleianResponse {
   totalItems?: number;
   member?: BodleianMember[];
+}
+
+
+export interface UserDoc {
+  _id?: ObjectId;
+  username: string;
+  email: string;
+  passwordHash: string;
+  name: string;
+  role?: string;
+  bio?: string;
+  avatar?: string;
+  createdAt: Date;
+  updatedAt?: Date;
+}
+
+export interface PublicUser {
+  id: string;
+  username: string;
+  email: string;
+  name: string;
+  role: string;
+  bio: string;
+  avatar: string;
+  joinedDate: string;
+  savedReferencesCount: number;
+  searchHistoryCount: number;
+  createdAt: string;
+}
+
+export interface SessionPayload {
+  sub: string;
+  username: string;
+}
+
+export interface SavedReferenceDoc {
+  _id?: ObjectId;
+  userId: ObjectId;
+  key: string;
+  reference: Result;
+  note?: string;
+  createdAt: Date;
+}
+
+export interface SearchHistoryDoc {
+  _id?: ObjectId;
+  userId: ObjectId;
+  form: Omit<SearchForm, "page">;
+  createdAt: Date;
 }

@@ -6,8 +6,7 @@ export function useDismiss(
   onDismiss: () => void,
 ) {
   useEffect(() => {
-    if (!open) return; // no listeners while the popup is closed
-
+    if (!open) return; 
     const onPointerDown = (e: PointerEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) onDismiss();
     };
