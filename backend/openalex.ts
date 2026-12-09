@@ -1,6 +1,6 @@
-import type { Result, SearchForm, EraObject, OpenAlexResult, OpenAlexResponse } from "./types.js";
-import { disciplines } from "./disciplines.js";
-import { requireEnv, toParams, PAGE_SIZE, safePage } from "./shared.js";
+import type { Result, SearchForm, EraObject, OpenAlexResponse } from "./types.ts";
+import { disciplines } from "./disciplines.ts";
+import { requireEnv, toParams, PAGE_SIZE, safePage } from "./shared.ts";
 
 const pad = (y: number) => String(y).padStart(4, "0");
 

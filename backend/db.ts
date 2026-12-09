@@ -1,6 +1,6 @@
 import { setServers } from "node:dns";
 import { MongoClient, type Collection, type Db } from "mongodb";
-import { requireEnv } from "./shared.js";
+import { requireEnv } from "./shared.ts";
 import type { UserDoc, SavedReferenceDoc, SearchHistoryDoc } from "./types.ts";
 
 let client: MongoClient | undefined;
