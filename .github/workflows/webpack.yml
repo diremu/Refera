@@ -1,4 +1,5 @@
 name: Refera CI
+run-name: Deploy to main by @${{ github.actor }}
 
 on:
   push:
@@ -20,8 +21,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -40,8 +41,8 @@ jobs:
     env:
       VITE_API_URL: /api
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
