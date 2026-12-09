@@ -1,17 +1,5 @@
 name: Refera CI
-run-name: Deploy to main by @${{ github.actor }}
-
-env:
-  MONGODB_URI: ${{ secrets.MONGODB_URI }}
-  DNS_SERVERS: ${{secrets.DNS_SERVERS}}
-  EMAILJS_PRIVATE_KEY: ${{ secrets.EMAILJS_PRIVATE_KEY }}
-  EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
-  EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
-  JWT_SECRET: ${{ secrets.JWT_SECRET }}
-  OPENALEX_API: ${{ secrets.OPENALEX_API }}
-  OPENALEX_KEY: ${{ secrets.OPENALEX_KEY }}
-
-
+run-name: Refera CI on ${{ github.ref_name }} by @${{ github.actor }}
 
 on:
   push:
@@ -32,6 +20,20 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      PORT: 5000
+      NODE_ENV: ${{ vars.NODE_ENV }}
+      CORS_ORIGIN: ${{ vars.CORS_ORIGIN }}
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      DNS_SERVERS: ${{ secrets.DNS_SERVERS }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      OPENALEX_KEY: ${{ secrets.OPENALEX_KEY }}
+      OPENALEX_API: ${{ secrets.OPENALEX_API }}
+      BODLEIAN_API: ${{ secrets.BODLEIAN_API }}
+      EMAILJS_PRIVATE_KEY: ${{ secrets.EMAILJS_PRIVATE_KEY }}
+      EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
+      EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -39,26 +41,9 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: backend/package-lock.json
-
-      - name: Create backend .env
-        working-directory: backend
-        run: |
-            cat > .env <<EOF
-            PORT=${{ vars.PORT }}
-            MONGODB_URI=${{ secrets.MONGODB_URI }}
-            JWT_SECRET=${{ secrets.JWT_SECRET }}
-            SERPAPI_KEY=${{ secrets.SERPAPI_KEY }}
-            OPENALEX_KEY=${{ secrets.OPENALEX_KEY }}
-            OPENALEX_API=${{ secrets.OPENALEX_API }}
-            BODLEIAN_API=${{ secrets.BODLEIAN_API }}
-            CORS_ORIGIN=${{ vars.CORS_ORIGIN }}
-            SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
-            NODE_ENV=${{ vars.NODE_ENV }}
-            EOF
       - run: npm ci
       - run: npx tsc --noEmit
-      # - run: npm test --if-present
-      - run: npm run dev
+      - run: node --check server.js
 
   frontend:
     runs-on: ubuntu-latest
@@ -76,6 +61,6 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run lint --if-present
+      - run: npm run lint
       - run: npx tsc -b
       - run: npm run build
