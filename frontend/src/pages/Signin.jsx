@@ -1,9 +1,9 @@
 import { FaArrowRight, FaGoogle, FaRedditAlien } from "react-icons/fa";
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import AuthNavbar from "./components/AuthNavbar";
-import { selectUserLoading, signInUser } from "./store/userSlice";
+import AuthNavbar from "../components/AuthNavbar";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { selectUserLoading, signInUser } from "../store/userSlice";
 
 function Signin() {
   const [formData, setFormData] = useState({
@@ -12,9 +12,9 @@ function Signin() {
     signin_session: false,
   });
   const [error, setError] = useState("");
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const loading = useSelector(selectUserLoading);
+  const loading = useAppSelector(selectUserLoading);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

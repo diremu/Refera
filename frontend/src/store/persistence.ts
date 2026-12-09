@@ -1,3 +1,6 @@
+import type { User } from "../shared/types";
+
+
 const USER_KEY = 'refera.user.v1';
 
 /**
@@ -15,7 +18,7 @@ export function loadPersistedUser() {
   }
 }
 
-export function persistUser(user) {
+export function persistUser(user: User | null) {
   try {
     if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
   } catch {

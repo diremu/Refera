@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from './store/hooks.js'
 import { Routes, Route } from 'react-router-dom'
 import { Home } from './Home.js'
 import Signin from './Signin.jsx'
@@ -9,7 +9,7 @@ import { fetchCurrentUser } from './store/userSlice.js'
 import './App.css'
 
 function App() {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   // Restore the session on load: the httpOnly cookie (kept across restarts
   // when "Keep me signed in" was checked) is exchanged for the user profile.

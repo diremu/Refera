@@ -3,7 +3,7 @@ import { FaArrowRight } from "react-icons/fa";
 import RangeYearSlider from "./RangeYearSlider";
 import { FaSpinner } from "react-icons/fa6";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { Result, ResultObject } from "./Result";
+import { Result, type ResultObject } from "./Result";
 import { useDismiss } from "../hooks/useDismiss";
 
 const currentYear = new Date().getFullYear();
@@ -295,7 +295,8 @@ function Search() {
             <button className="min-w-10 p-2 border border-gray-200 rounded-md bg-black text-white">
               1
             </button>
-            <button className="min-w-10 p-2 border border-gray-200 rounded-md">
+            {/* just a simple use for now before actual implementation */}
+            <button className="min-w-10 p-2 border border-gray-200 rounded-md" onClick={() => setPage(page + 1)}>
               2
             </button>
             <button className="min-w-10 p-2 border border-gray-200 rounded-md">

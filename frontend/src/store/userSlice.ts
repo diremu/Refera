@@ -1,10 +1,27 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { authApi } from '../api/auth.js';
-import { loadPersistedUser } from './persistence.js';
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { authApi } from "../api/auth";
+import { ApiError } from "../api/client";
+import { loadPersistedUser } from "./persistence";
+import type { RootState } from "./index";
+import type {
+  ApiFailure,
+  ProfileUpdates,
+  SignInInput,
+  SignUpInput,
+  User,
+} from "../shared/types";
+
+interface UserState {
+  user: User | null;
+  isAuthenticated: boolean;
+  hydrated: boolean;
+  loading: boolean;
+  error: string | null;
+}
 
 const cachedUser = loadPersistedUser();
 
-const initialState = {
+const initialState: UserState = {
   user: cachedUser,
   isAuthenticated: Boolean(cachedUser),
   hydrated: false,
@@ -12,48 +29,55 @@ const initialState = {
   error: null,
 };
 
-function authFailure(state, action) {
-  state.loading = false;
-  state.error = action.payload?.message ?? 'Something went wrong';
+function toFailure(err: unknown): ApiFailure {
+  if (err instanceof ApiError) return { message: err.message, status: err.status };
+  return { message: err instanceof Error ? err.message : "Something went wrong" };
 }
 
-export const fetchCurrentUser = createAsyncThunk(
-  'user/fetchCurrentUser',
+function authFailure(state: UserState, action: { payload?: ApiFailure }) {
+  state.loading = false;
+  state.error = action.payload?.message ?? "Something went wrong";
+}
+
+type ThunkConfig = { rejectValue: ApiFailure };
+
+export const fetchCurrentUser = createAsyncThunk<User, void, ThunkConfig>(
+  "user/fetchCurrentUser",
   async (_, { rejectWithValue }) => {
     try {
       const { user } = await authApi.me();
       return user;
     } catch (err) {
-      return rejectWithValue({ message: err.message, status: err.status });
+      return rejectWithValue(toFailure(err));
     }
   },
 );
 
-export const signInUser = createAsyncThunk(
-  'user/signIn',
+export const signInUser = createAsyncThunk<User, SignInInput, ThunkConfig>(
+  "user/signIn",
   async ({ email, password, remember = false }, { rejectWithValue }) => {
     try {
       const { user } = await authApi.signIn({ email, password, remember });
       return user;
     } catch (err) {
-      return rejectWithValue({ message: err.message, status: err.status });
+      return rejectWithValue(toFailure(err));
     }
   },
 );
 
-export const signUpUser = createAsyncThunk(
-  'user/signUp',
+export const signUpUser = createAsyncThunk<User, SignUpInput, ThunkConfig>(
+  "user/signUp",
   async ({ username, email, password, name }, { rejectWithValue }) => {
     try {
       const { user } = await authApi.signUp({ username, email, password, name });
       return user;
     } catch (err) {
-      return rejectWithValue({ message: err.message, status: err.status });
+      return rejectWithValue(toFailure(err));
     }
   },
 );
 
-export const signOutUser = createAsyncThunk('user/signOut', async () => {
+export const signOutUser = createAsyncThunk<boolean, void>("user/signOut", async () => {
   try {
     await authApi.signOut();
   } catch {
@@ -62,28 +86,28 @@ export const signOutUser = createAsyncThunk('user/signOut', async () => {
   return true;
 });
 
-export const saveProfile = createAsyncThunk(
-  'user/saveProfile',
+export const saveProfile = createAsyncThunk<User, ProfileUpdates, ThunkConfig>(
+  "user/saveProfile",
   async (updates, { rejectWithValue }) => {
     try {
       const { user } = await authApi.updateProfile(updates);
       return user;
     } catch (err) {
-      return rejectWithValue({ message: err.message, status: err.status });
+      return rejectWithValue(toFailure(err));
     }
   },
 );
 
 const userSlice = createSlice({
-  name: 'user',
+  name: "user",
   initialState,
   reducers: {
-    setUser: (state, action) => {
+    setUser: (state, action: PayloadAction<User | null>) => {
       state.user = action.payload;
       state.isAuthenticated = Boolean(action.payload);
       state.error = null;
     },
-    setError: (state, action) => {
+    setError: (state, action: PayloadAction<string | null>) => {
       state.error = action.payload;
     },
     clearError: (state) => {
@@ -166,17 +190,17 @@ const userSlice = createSlice({
       })
       .addCase(saveProfile.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message ?? 'Could not save profile';
+        state.error = action.payload?.message ?? "Could not save profile";
       });
   },
 });
 
 export const { setUser, setError, clearError, logout } = userSlice.actions;
 
-export const selectUser = (state) => state.user.user;
-export const selectIsAuthenticated = (state) => state.user.isAuthenticated;
-export const selectUserLoading = (state) => state.user.loading;
-export const selectUserHydrated = (state) => state.user.hydrated;
-export const selectUserError = (state) => state.user.error;
+export const selectUser = (state: RootState) => state.user.user;
+export const selectIsAuthenticated = (state: RootState) => state.user.isAuthenticated;
+export const selectUserLoading = (state: RootState) => state.user.loading;
+export const selectUserHydrated = (state: RootState) => state.user.hydrated;
+export const selectUserError = (state: RootState) => state.user.error;
 
 export default userSlice.reducer;

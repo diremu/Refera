@@ -1,9 +1,9 @@
 import { FaGoogle, FaRedditAlien, FaArrowRight } from "react-icons/fa";
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { Link, useNavigate } from "react-router-dom";
-import AuthNavbar from "./components/AuthNavbar";
-import { selectUserLoading, signUpUser } from "./store/userSlice";
+import AuthNavbar from "../components/AuthNavbar";
+import { selectUserLoading, signUpUser } from "../store/userSlice";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -13,9 +13,9 @@ const Signup = () => {
   });
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState("");
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const loading = useSelector(selectUserLoading);
+  const loading = useAppSelector(selectUserLoading);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

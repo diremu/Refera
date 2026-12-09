@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
+import { FaUserEdit, FaBookmark, FaSearch, FaSignOutAlt, FaUserCheck, FaCheck } from 'react-icons/fa';
 import {
   selectUser,
   selectIsAuthenticated,
@@ -8,16 +8,16 @@ import {
   selectUserHydrated,
   saveProfile,
   signOutUser,
-} from './store/userSlice';
-import AuthNavbar from './components/AuthNavbar';
-import { FaUserEdit, FaBookmark, FaSearch, FaSignOutAlt, FaUserCheck, FaCheck } from 'react-icons/fa';
+} from '../store/userSlice';
+import AuthNavbar from '../components/AuthNavbar';
+import { useAppDispatch, useAppSelector } from "../store/hooks";
 
 const UserProfile = () => {
-  const user = useSelector(selectUser);
-  const isAuthenticated = useSelector(selectIsAuthenticated);
-  const loading = useSelector(selectUserLoading);
-  const hydrated = useSelector(selectUserHydrated);
-  const dispatch = useDispatch();
+  const user = useAppSelector(selectUser);
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const loading = useAppSelector(selectUserLoading);
+  const hydrated = useAppSelector(selectUserHydrated);
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);

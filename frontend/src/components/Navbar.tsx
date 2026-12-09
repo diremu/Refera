@@ -3,12 +3,14 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { selectUser, selectIsAuthenticated } from "../store/userSlice";
+import type {User} from "../shared/types";
+
 
 function Navbar() {
   const [active, setActive] = useState<"search" | "passage" | "workbench">(
     "search",
   );
-  const user = useSelector(selectUser);
+  const user: User | null = useSelector(selectUser);
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const navigate = useNavigate();
 
