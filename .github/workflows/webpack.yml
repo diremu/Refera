@@ -1,6 +1,18 @@
 name: Refera CI
 run-name: Deploy to main by @${{ github.actor }}
 
+env:
+  MONGODB_URI: ${{ secrets.MONGODB_URI }}
+  DNS_SERVERS: ${{secrets.DNS_SERVERS}}
+  EMAILJS_PRIVATE_KEY: ${{ secrets.EMAILJS_PRIVATE_KEY }}
+  EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
+  EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
+  JWT_SECRET: ${{ secrets.JWT_SECRET }}
+  OPENALEX_API: ${{ secrets.OPENALEX_API }}
+  OPENALEX_KEY: ${{ secrets.OPENALEX_KEY }}
+
+
+
 on:
   push:
     branches: [main]
@@ -27,6 +39,22 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: backend/package-lock.json
+
+      - name: Create backend .env
+        working-directory: backend
+        run: |
+            cat > .env <<EOF
+            PORT=${{ vars.PORT }}
+            MONGODB_URI=${{ secrets.MONGODB_URI }}
+            JWT_SECRET=${{ secrets.JWT_SECRET }}
+            SERPAPI_KEY=${{ secrets.SERPAPI_KEY }}
+            OPENALEX_KEY=${{ secrets.OPENALEX_KEY }}
+            OPENALEX_API=${{ secrets.OPENALEX_API }}
+            BODLEIAN_API=${{ secrets.BODLEIAN_API }}
+            CORS_ORIGIN=${{ vars.CORS_ORIGIN }}
+            SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+            NODE_ENV=${{ vars.NODE_ENV }}
+            EOF
       - run: npm ci
       - run: npx tsc --noEmit
       # - run: npm test --if-present
@@ -39,7 +67,7 @@ jobs:
       run:
         working-directory: frontend
     env:
-      VITE_API_URL: /api
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
