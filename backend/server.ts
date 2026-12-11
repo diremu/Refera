@@ -6,7 +6,7 @@ import rateLimit from "express-rate-limit";
 import { googleSearch } from "./google.ts";
 import bodleianSearch from "./bodleian.ts";
 import { openAlexSearch } from "./openalex.ts";
-import { makeKey, cached } from "./cache.js";
+import { makeKey, cached } from "./cache.ts";
 import { disciplines } from "./disciplines.ts";
 import {
   changePassword,
@@ -19,8 +19,13 @@ import {
   updateProfile,
 } from "./user.ts";
 import { connectDb, closeDb } from "./db.ts";
+import type { Result, SearchForm } from "./types.ts";
 
 dotenv.config();
+
+const app = express();
+
+app.set("trust proxy", 1);
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -40,7 +45,6 @@ const searchLimiter = rateLimit({
   skipFailedRequests: true,
 });
 
-const app = express();
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN
@@ -67,7 +71,9 @@ function spendSerpCall() {
   used++;
 }
 
-const adapters = {
+type Adapter = (form: SearchForm) => Promise<Result[]>;
+
+const adapters: Record<string, Adapter> = {
   "Google Scholar": (form) => {
     spendSerpCall();
     return googleSearch(form);
@@ -76,21 +82,23 @@ const adapters = {
   OpenAlex: openAlexSearch,
 };
 
-app.get("/disciplines", (req, res) =>
+app.get("/", (_req, res) =>
+  res.json({ name: "Refera API", ok: true, health: "/health" }),
+);
+app.get("/disciplines", (_req, res) =>
   res.json(["All", ...Object.keys(disciplines)]),
 );
-app.get("/health", (req, res) => res.json({ ok: true }));
+app.get("/health", (_req, res) => res.json({ ok: true }));
 
 app.post("/search", searchLimiter, async (req, res) => {
-  const form = req.body;
+  const form = req.body as SearchForm;
 
   if (!form.searchStr?.trim()) {
     return res.status(400).json({ error: "searchStr is required" });
   }
 
-  const selected = adapters[form.source]
-    ? [form.source]
-    : Object.keys(adapters);
+  const selected =
+    adapters[form.source] ? [form.source] : Object.keys(adapters);
 
   const settled = await Promise.allSettled(
     selected.map((name) =>
@@ -102,13 +110,17 @@ app.post("/search", searchLimiter, async (req, res) => {
     .filter((r) => r.status === "fulfilled")
     .flatMap((r) => r.value);
 
-  const errors = settled
-    .map((r, i) =>
-      r.status === "rejected"
-        ? { source: selected[i], message: r.reason.message }
-        : null,
-    )
-    .filter(Boolean);
+  const errors = settled.flatMap((r, i) =>
+    r.status === "rejected"
+      ? [
+          {
+            source: selected[i],
+            message:
+              r.reason instanceof Error ? r.reason.message : String(r.reason),
+          },
+        ]
+      : [],
+  );
 
   if (results.length === 0 && errors.length > 0) {
     return res
@@ -132,7 +144,7 @@ app.post("/auth/change-password", requireAuth, authLimiter, changePassword);
 app.patch("/user/profile", requireAuth, updateProfile);
 app.delete("/user/account", requireAuth, deleteAccount);
 
-const PORT = process.env.PORT || 4000;
+const PORT = Number(process.env.PORT) || 4000;
 
 async function start() {
   await connectDb();
@@ -144,7 +156,11 @@ start().catch((err) => {
   process.exit(1);
 });
 
-process.on("SIGTERM", async () => {
+async function shutdown(signal: string) {
+  console.log(`${signal} received, closing database connection`);
   await closeDb();
   process.exit(0);
-});
+}
+
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));
