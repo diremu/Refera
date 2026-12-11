@@ -1,0 +1,64 @@
+services:
+  # ---------------------------------------------------------------------------
+  # Backend API (Express + TypeScript)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: refera-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DB_NAME
+        value: refera
+      - key: SERPAPI_DAILY_CAP
+        value: "25"
+      # Secrets / environment-specific values. Render asks for these on first
+      # deploy when they are not already present in the dashboard.
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SERPAPI_KEY
+        sync: false
+      - key: OPENALEX_KEY
+        sync: false
+      - key: OPENALEX_API
+        sync: false
+      - key: BODLEIAN_API
+        sync: false
+      - key: EMAILJS_PRIVATE_KEY
+        sync: false
+      - key: EMAILJS_SERVICE_ID
+        sync: false
+      - key: EMAILJS_TEMPLATE_ID
+        sync: false
+
+  # ---------------------------------------------------------------------------
+  # Frontend (Vite + React static site)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: refera-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # React Router uses client-side routing, so every unknown path must load
+      # the SPA shell instead of returning Render's 404 page.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_URL
+        sync: false

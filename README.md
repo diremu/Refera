@@ -37,7 +37,8 @@ refera/
 
 ### Prerequisites
 
-- Node.js [version, e.g. 20 or later]
+- Node.js 24 or later (the backend runs TypeScript directly in dev and
+  compiles to `dist/` for production)
 - A SerpApi key and an OpenAlex API key
 
 ### 1. Clone and install
@@ -68,16 +69,61 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ### 3. Run it
 
 ```bash
-# terminal 1
+# terminal 1 — API with file watching
 cd backend
-npm run start  # this is going to setup nodemon! If you prefer to set it up without it, run npm run dev
+npm run dev
 
-# terminal 2
+# terminal 2 — Vite dev server
 cd frontend
 npm run dev
 ```
 
+For a production-like API build:
+
+```bash
+cd backend
+npm run build
+npm start        # runs node dist/server.js
+```
+
 The frontend dev server proxies `/auth`, `/user`, `/search` and `/disciplines` to `http://localhost:5000`, so no extra config is needed locally. To point at a deployed API instead, set `VITE_API_URL` in `frontend/.env`.
+
+## Deployment
+
+Both apps deploy cleanly to [Render](https://render.com) using the committed
+[`render.yaml`](render.yaml) blueprint.
+
+### One-time setup
+
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint**, select the repo, and apply it. Render
+   creates two services:
+   - `refera-api` — Node web service (root `backend`)
+   - `refera-web` — static site (root `frontend`)
+3. Fill in the values Render prompts for:
+   - `MONGODB_URI` — your MongoDB Atlas connection string. In Atlas, allow
+     Render's IPs (or `0.0.0.0/0` for a hobby project).
+   - `CORS_ORIGIN` — the static site URL, e.g. `https://refera-web.onrender.com`
+   - `VITE_API_URL` — the API URL, e.g. `https://refera-api.onrender.com`
+   - `SERPAPI_KEY`, `OPENALEX_KEY`, `OPENALEX_API`, `BODLEIAN_API`,
+     `EMAILJS_PRIVATE_KEY`, `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`
+   - `JWT_SECRET` is generated automatically by the blueprint.
+4. Deploy the API first, then the static site. `VITE_API_URL` is baked into the
+   frontend bundle at build time.
+5. Redeploy the API after changing `CORS_ORIGIN`, and the frontend after
+   changing `VITE_API_URL`.
+
+### Deployment notes
+
+- `NODE_ENV=production` switches the session cookie to `Secure` +
+  `SameSite=None`, so login works when the frontend and API are on different
+  domains. Both must be served over HTTPS (Render does this automatically).
+- The API build runs `npm ci --include=dev && npm run build` because TypeScript
+  is a devDependency. Without `--include=dev`, `NODE_ENV=production` would
+  skip `tsc` and no `dist/` output would be produced.
+- The static site rewrites every path to `/index.html` so React Router deep
+  links work.
+- Health check: `GET /health` returns `{ "ok": true }`.
 
 ## API
 

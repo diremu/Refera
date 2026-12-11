@@ -45,7 +45,10 @@ function issueSession(res: Response, doc: UserDoc, remember: boolean) {
 
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
-    sameSite: "lax",
+    // In production the frontend and API live on different hosts, so the
+    // session cookie must be sent on cross-site requests (SameSite=None,
+    // which browsers only accept together with Secure/HTTPS).
+    sameSite: isProduction() ? "none" : "lax",
     secure: isProduction(),
     path: "/",
     // No maxAge for non-remembered sessions: the cookie is cleared when the browser closes.
@@ -54,7 +57,11 @@ function issueSession(res: Response, doc: UserDoc, remember: boolean) {
 }
 
 function clearSession(res: Response) {
-  res.clearCookie(SESSION_COOKIE, { path: "/" });
+  res.clearCookie(SESSION_COOKIE, {
+    path: "/",
+    sameSite: isProduction() ? "none" : "lax",
+    secure: isProduction(),
+  });
 }
 
 function readToken(req: Request): string | null {
@@ -162,14 +169,24 @@ export async function signUp(req: Request, res: Response) {
       createdAt: now,
       updatedAt: now,
     };
-    const key = requireEnv("EMAILJS_PRIVATE_KEY");
-    const serviceId = requireEnv("EMAILJS_SERVICE_ID");
-    const templateId = requireEnv("EMAILJS_TEMPLATE_ID");
+    const key = process.env.EMAILJS_PRIVATE_KEY;
+    const serviceId = process.env.EMAILJS_SERVICE_ID;
+    const templateId = process.env.EMAILJS_TEMPLATE_ID;
     const result = await users().insertOne(doc);
     doc._id = result.insertedId;
     issueSession(res, doc, true);
-    emailjs.init({ publicKey: key });
-    emailjs.send(serviceId, templateId, { email, name: username });
+
+    // Sending the welcome email is best-effort: a mail failure must not block
+    // account creation or crash the process.
+    if (key && serviceId && templateId) {
+      try {
+        emailjs.init({ publicKey: key });
+        await emailjs.send(serviceId, templateId, { email, name: username });
+      } catch (mailErr) {
+        console.error("welcome email failed:", mailErr);
+      }
+    }
+
     return res.status(201).json({ user: await toPublicUser(doc) });
   } catch (err: unknown) {
     if ((err as { code?: number })?.code === 11000) {
