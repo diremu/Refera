@@ -1,23 +1,23 @@
-import { IoSearchOutline } from "react-icons/io5";
-import { FaArrowRight } from "react-icons/fa";
-import RangeYearSlider from "./RangeYearSlider";
-import { FaSpinner } from "react-icons/fa6";
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { Result, type ResultObject } from "./Result";
-import { useDismiss } from "../hooks/useDismiss";
+import { IoSearchOutline } from 'react-icons/io5';
+import { FaArrowRight } from 'react-icons/fa';
+import RangeYearSlider from './RangeYearSlider';
+import { FaSpinner } from 'react-icons/fa6';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { Result, type ResultObject } from './Result';
+import { useDismiss } from '../hooks/useDismiss';
 
 const currentYear = new Date().getFullYear();
 const minYear = 1500;
 
 function Search() {
-  const [searchStr, setSearchStr] = useState<string>("");
-  const [lastQuery, setLastQuery] = useState<string>("");
+  const [searchStr, setSearchStr] = useState<string>('');
+  const [lastQuery, setLastQuery] = useState<string>('');
   const [arOnly, setArOnly] = useState<boolean>(false);
-  const [discipline, setDiscipline] = useState<string>("All");
-  const [source, setSource] = useState<string>("All");
-  const [error, setError] = useState<string>("");
-  const [sortBy, setSortBy] = useState<"relevance" | "citations" | "recency">(
-    "relevance",
+  const [discipline, setDiscipline] = useState<string>('All');
+  const [source, setSource] = useState<string>('All');
+  const [error, setError] = useState<string>('');
+  const [sortBy, setSortBy] = useState<'relevance' | 'citations' | 'recency'>(
+    'relevance'
   );
   const [searchResults, setSearchResults] = useState<ResultObject[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -32,10 +32,12 @@ function Search() {
   useDismiss(eraRef, eraOpen, closeEra);
 
   const sorted = useMemo(() => {
-  const list = [...searchResults];
-  if (sortBy === "citations") list.sort((a, b) => (b.citedBy ?? 0) - (a.citedBy ?? 0));
-  if (sortBy === "recency") list.sort((a, b) => (b.date.yearStart ?? 0) - (a.date.yearStart ?? 0));
-  return list;
+    const list = [...searchResults];
+    if (sortBy === 'citations')
+      list.sort((a, b) => (b.citedBy ?? 0) - (a.citedBy ?? 0));
+    if (sortBy === 'recency')
+      list.sort((a, b) => (b.date.yearStart ?? 0) - (a.date.yearStart ?? 0));
+    return list;
   }, [searchResults, sortBy]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -45,7 +47,7 @@ function Search() {
       setLoading(false);
       return;
     }
-    setError("");
+    setError('');
     const eraObject = {
       yearStart: allEras ? null : range[0],
       yearEnd: allEras
@@ -56,8 +58,8 @@ function Search() {
     };
     try {
       const res = await fetch(`http://localhost:3000/search`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           searchStr,
           arOnly,
@@ -70,7 +72,7 @@ function Search() {
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(
-          body.error ?? `Request failed with a status code of ${res.status}`,
+          body.error ?? `Request failed with a status code of ${res.status}`
         );
       }
 
@@ -80,13 +82,13 @@ function Search() {
 
       const messages: string[] = (data.errors ?? []).map(
         (er: { source: string; message: string }) =>
-          `${er.source}: ${er.message}`,
+          `${er.source}: ${er.message}`
       );
-      if (list.length === 0) messages.unshift("No results. Try another query.");
-      setError(messages.join("\n"));
+      if (list.length === 0) messages.unshift('No results. Try another query.');
+      setError(messages.join('\n'));
     } catch (err) {
       setSearchResults([]);
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setLoading(false);
       setLastQuery(searchStr);
@@ -97,11 +99,11 @@ function Search() {
     const controller = new AbortController();
     (async () => {
       try {
-        const disciplines = await fetch("http://localhost:3000/disciplines");
+        const disciplines = await fetch('http://localhost:3000/disciplines');
         setDisciplines(await disciplines.json());
       } catch (err) {
-        if ((err as Error).name !== "AbortError") {
-          setError(err instanceof Error ? err.message : "Something went wrong");
+        if ((err as Error).name !== 'AbortError') {
+          setError(err instanceof Error ? err.message : 'Something went wrong');
           setDisciplines([]);
         }
       }
@@ -111,11 +113,8 @@ function Search() {
   }, []);
 
   const resultsList = useMemo(
-    () =>
-      sorted.map((re) => (
-        <Result key={`${re.source}-${re.id}`} {...re} />
-      )),
-    [sorted],
+    () => sorted.map((re) => <Result key={`${re.source}-${re.id}`} {...re} />),
+    [sorted]
   );
 
   return (
@@ -151,10 +150,10 @@ function Search() {
             >
               <span className="text-gray-400 mr-2">Era:</span>
               {allEras
-                ? "All eras"
+                ? 'All eras'
                 : singleYear
                   ? range[0]
-                  : `${range[0]} - ${range[1] === currentYear ? "Now" : range[1]}`}
+                  : `${range[0]} - ${range[1] === currentYear ? 'Now' : range[1]}`}
             </button>
 
             {eraOpen && (
@@ -252,8 +251,8 @@ function Search() {
           className="flex justify-between md:w-200 md:max-w-[70vw] w-[90vw] mx-auto font-grotesk mt-6 mb-4 border-b border-b-gray-200"
         >
           <p className="text-wrap">
-            {searchResults.length} materials found across{" "}
-            {source == "All" ? "all sources" : `the  ${source}`}
+            {searchResults.length} materials found across{' '}
+            {source == 'All' ? 'all sources' : `the  ${source}`}
           </p>
           <span>
             <label htmlFor="sortBy" className=" text-gray-400 text-sm mr-4">
@@ -265,7 +264,7 @@ function Search() {
               className="text-sm focus:border-none options"
               onChange={(e) =>
                 setSortBy(
-                  e.target.value as "relevance" | "citations" | "recency",
+                  e.target.value as 'relevance' | 'citations' | 'recency'
                 )
               }
             >
@@ -284,7 +283,11 @@ function Search() {
           id="pagination"
           className="flex justify-between align-center md:w-200 md:max-w-[70vw] w-[90vw] mx-auto font-grotesk text-gray-500 text-xs mt-2 mb-6"
         >
-          <p className="text-wrap text-xs">{searchResults.length == 0 ? "No results yet" : `Page ${page} of ${searchResults.length} results`}</p>
+          <p className="text-wrap text-xs">
+            {searchResults.length == 0
+              ? 'No results yet'
+              : `Page ${page} of ${searchResults.length} results`}
+          </p>
           <div className="flex gap-2">
             <button
               disabled
@@ -296,7 +299,10 @@ function Search() {
               1
             </button>
             {/* just a simple use for now before actual implementation */}
-            <button className="min-w-10 p-2 border border-gray-200 rounded-md" onClick={() => setPage(page + 1)}>
+            <button
+              className="min-w-10 p-2 border border-gray-200 rounded-md"
+              onClick={() => setPage(page + 1)}
+            >
               2
             </button>
             <button className="min-w-10 p-2 border border-gray-200 rounded-md">

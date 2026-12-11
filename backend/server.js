@@ -1,13 +1,13 @@
-import express from 'express'
-import cors from 'cors'
-import cookieParser from 'cookie-parser'
-import dotenv from 'dotenv'
-import rateLimit from 'express-rate-limit'
-import { googleSearch } from './google.ts'
-import bodleianSearch from './bodleian.ts'
-import {openAlexSearch} from './openalex.ts'
-import { makeKey, cached } from './cache.js'
-import {disciplines} from './disciplines.ts'
+import express from "express";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import dotenv from "dotenv";
+import rateLimit from "express-rate-limit";
+import { googleSearch } from "./google.ts";
+import bodleianSearch from "./bodleian.ts";
+import { openAlexSearch } from "./openalex.ts";
+import { makeKey, cached } from "./cache.js";
+import { disciplines } from "./disciplines.ts";
 import {
   changePassword,
   deleteAccount,
@@ -17,10 +17,10 @@ import {
   signOut,
   signUp,
   updateProfile,
-} from './user.ts'
-import {connectDb, closeDb} from './db.ts'
+} from "./user.ts";
+import { connectDb, closeDb } from "./db.ts";
 
-dotenv.config()
+dotenv.config();
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -37,16 +37,20 @@ const searchLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many searches. Wait a minute and try again." },
-  skipFailedRequests: true
+  skipFailedRequests: true,
 });
 
-const app = express()
-app.use(cors({
-  origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map(o => o.trim()) : true,
-  credentials: true,
-}))
-app.use(express.json())
-app.use(cookieParser())
+const app = express();
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim())
+      : true,
+    credentials: true,
+  }),
+);
+app.use(express.json());
+app.use(cookieParser());
 
 let day = new Date().toDateString();
 let used = 0;
@@ -54,64 +58,85 @@ const DAILY_CAP = Number(process.env.SERPAPI_DAILY_CAP ?? 30);
 
 function spendSerpCall() {
   const today = new Date().toDateString();
-  if (today !== day) { day = today; used = 0; }
-  if (used >= DAILY_CAP) throw new Error("Google Scholar daily search limit reached");
+  if (today !== day) {
+    day = today;
+    used = 0;
+  }
+  if (used >= DAILY_CAP)
+    throw new Error("Google Scholar daily search limit reached");
   used++;
 }
 
 const adapters = {
-  "Google Scholar": (form) => { spendSerpCall(); return googleSearch(form); },
+  "Google Scholar": (form) => {
+    spendSerpCall();
+    return googleSearch(form);
+  },
   "Bodleian Library": bodleianSearch,
-  "OpenAlex": openAlexSearch,
+  OpenAlex: openAlexSearch,
 };
 
-app.get("/disciplines", (req, res) => res.json(["All", ...Object.keys(disciplines)]));
+app.get("/disciplines", (req, res) =>
+  res.json(["All", ...Object.keys(disciplines)]),
+);
 app.get("/health", (req, res) => res.json({ ok: true }));
 
-app.post('/search', searchLimiter, async (req, res) => {
-  const form = req.body
+app.post("/search", searchLimiter, async (req, res) => {
+  const form = req.body;
 
   if (!form.searchStr?.trim()) {
-    return res.status(400).json({ error: 'searchStr is required' })
+    return res.status(400).json({ error: "searchStr is required" });
   }
 
-  const selected = adapters[form.source] ? [form.source] : Object.keys(adapters)
+  const selected = adapters[form.source]
+    ? [form.source]
+    : Object.keys(adapters);
 
   const settled = await Promise.allSettled(
-    selected.map(name => cached(makeKey(name, form), () => adapters[name](form)))
-  )
+    selected.map((name) =>
+      cached(makeKey(name, form), () => adapters[name](form)),
+    ),
+  );
 
   const results = settled
-    .filter(r => r.status === 'fulfilled')
-    .flatMap(r => r.value)
+    .filter((r) => r.status === "fulfilled")
+    .flatMap((r) => r.value);
 
   const errors = settled
-    .map((r, i) => r.status === 'rejected'
-      ? { source: selected[i], message: r.reason.message }
-      : null)
-    .filter(Boolean)
+    .map((r, i) =>
+      r.status === "rejected"
+        ? { source: selected[i], message: r.reason.message }
+        : null,
+    )
+    .filter(Boolean);
 
   if (results.length === 0 && errors.length > 0) {
-    return res.status(502).json( errors.length === 1 ? { error: `${errors[0].message}`, errors } : { error: 'All sources failed', errors })
+    return res
+      .status(502)
+      .json(
+        errors.length === 1
+          ? { error: `${errors[0].message}`, errors }
+          : { error: "All sources failed", errors },
+      );
   }
 
-  res.json({ results, errors })
-})
+  res.json({ results, errors });
+});
 
-app.post('/auth/signup', authLimiter, signUp)
-app.post('/auth/signin', authLimiter, signIn)
-app.post('/auth/signout', signOut)
-app.get('/auth/me', requireAuth, getCurrentUser)
-app.post('/auth/change-password', requireAuth, authLimiter, changePassword)
+app.post("/auth/signup", authLimiter, signUp);
+app.post("/auth/signin", authLimiter, signIn);
+app.post("/auth/signout", signOut);
+app.get("/auth/me", requireAuth, getCurrentUser);
+app.post("/auth/change-password", requireAuth, authLimiter, changePassword);
 
-app.patch('/user/profile', requireAuth, updateProfile)
-app.delete('/user/account', requireAuth, deleteAccount)
+app.patch("/user/profile", requireAuth, updateProfile);
+app.delete("/user/account", requireAuth, deleteAccount);
 
-const PORT = process.env.PORT || 4000
+const PORT = process.env.PORT || 4000;
 
 async function start() {
   await connectDb();
-  app.listen(PORT, () => console.log(`API running on ${PORT}`))
+  app.listen(PORT, () => console.log(`API running on ${PORT}`));
 }
 
 start().catch((err) => {

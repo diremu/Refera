@@ -1,4 +1,4 @@
-import type {ObjectId} from "mongodb"
+import type { ObjectId } from "mongodb";
 
 export type SourceName = "Google Scholar" | "OpenAlex" | "Bodleian Library";
 
@@ -37,30 +37,30 @@ export interface Result {
 }
 
 export interface OpenAlexResult {
-    id: string;
+  id: string;
+  doi: string | null;
+  title: string;
+  display_name: string;
+  authorships: string[];
+  publication_year: number | null;
+  publication_date: string | null;
+  cited_by_count: number | null;
+  abstract_inverted_index: Record<string, number[]> | null;
+  primary_location: {
     doi: string | null;
-    title: string;
-    display_name: string;
-    authorships: string[];
-    publication_year: number | null;
-    publication_date: string | null;
-    cited_by_count: number | null;
-    abstract_inverted_index: Record<string, number[]> | null;
-    primary_location: {
-        doi: string | null;
-        id: string | null;
-        is_accepted: boolean;
-        is_oa: boolean;
-        is_published: boolean;
-        landing_page_url: string | null;
-        source: {
-            id: string | null;
-            display_name: string | null;
-            issn_l: string | null;
-            type: string | null;
-        }
-    } | null;
-    type: string | null
+    id: string | null;
+    is_accepted: boolean;
+    is_oa: boolean;
+    is_published: boolean;
+    landing_page_url: string | null;
+    source: {
+      id: string | null;
+      display_name: string | null;
+      issn_l: string | null;
+      type: string | null;
+    };
+  } | null;
+  type: string | null;
 }
 
 export interface SerpOrganicResult {
@@ -79,7 +79,7 @@ export interface OpenAlexResponse {
   meta: {
     count: number;
     page: number;
-  },
+  };
   results: OpenAlexResult[];
 }
 
@@ -98,7 +98,6 @@ export interface BodleianResponse {
   totalItems?: number;
   member?: BodleianMember[];
 }
-
 
 export interface UserDoc {
   _id?: ObjectId;

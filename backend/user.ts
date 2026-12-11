@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction } from "express";
-import emailjs from '@emailjs/browser';
+import emailjs from "@emailjs/browser";
 import { users, savedReferences, searchHistory } from "./db.ts";
 import { requireEnv } from "./shared.ts";
 import type { PublicUser, SessionPayload, UserDoc } from "./types.ts";
@@ -75,7 +75,8 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
 
   try {
     const payload = jwt.verify(token, sessionSecret()) as SessionPayload;
-    if (!ObjectId.isValid(payload.sub)) return fail(res, 401, "Invalid session");
+    if (!ObjectId.isValid(payload.sub))
+      return fail(res, 401, "Invalid session");
 
     res.locals.userId = new ObjectId(payload.sub);
     res.locals.username = payload.username;
@@ -113,9 +114,22 @@ async function toPublicUser(doc: UserDoc): Promise<PublicUser> {
   };
 }
 
-function validateCredentials(res: Response, username: string, email: string, password: string) {
-  if (username.length < 3 || username.length > 30 || !USERNAME_RE.test(username)) {
-    return fail(res, 400, "Username must be 3-30 characters (letters, numbers, _ . -)");
+function validateCredentials(
+  res: Response,
+  username: string,
+  email: string,
+  password: string,
+) {
+  if (
+    username.length < 3 ||
+    username.length > 30 ||
+    !USERNAME_RE.test(username)
+  ) {
+    return fail(
+      res,
+      400,
+      "Username must be 3-30 characters (letters, numbers, _ . -)",
+    );
   }
   if (!EMAIL_RE.test(email)) {
     return fail(res, 400, "Enter a valid email address");
@@ -129,7 +143,8 @@ function validateCredentials(res: Response, username: string, email: string, pas
 export async function signUp(req: Request, res: Response) {
   const username = cleanString(req.body?.username, 30);
   const email = normalizeEmail(req.body?.email);
-  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const password =
+    typeof req.body?.password === "string" ? req.body.password : "";
 
   const invalid = validateCredentials(res, username, email, password);
   if (invalid) return invalid;
@@ -147,14 +162,14 @@ export async function signUp(req: Request, res: Response) {
       createdAt: now,
       updatedAt: now,
     };
-    const key = requireEnv('EMAILJS_PRIVATE_KEY')
-    const serviceId = requireEnv('EMAILJS_SERVICE_ID')
-    const templateId = requireEnv('EMAILJS_TEMPLATE_ID')
+    const key = requireEnv("EMAILJS_PRIVATE_KEY");
+    const serviceId = requireEnv("EMAILJS_SERVICE_ID");
+    const templateId = requireEnv("EMAILJS_TEMPLATE_ID");
     const result = await users().insertOne(doc);
     doc._id = result.insertedId;
     issueSession(res, doc, true);
-    emailjs.init({publicKey: key})
-    emailjs.send(serviceId, templateId, { email, name: username})
+    emailjs.init({ publicKey: key });
+    emailjs.send(serviceId, templateId, { email, name: username });
     return res.status(201).json({ user: await toPublicUser(doc) });
   } catch (err: unknown) {
     if ((err as { code?: number })?.code === 11000) {
@@ -167,7 +182,8 @@ export async function signUp(req: Request, res: Response) {
 
 export async function signIn(req: Request, res: Response) {
   const email = normalizeEmail(req.body?.email);
-  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const password =
+    typeof req.body?.password === "string" ? req.body.password : "";
   const remember = req.body?.remember === true;
 
   if (!EMAIL_RE.test(email) || !password) {
@@ -177,7 +193,9 @@ export async function signIn(req: Request, res: Response) {
   try {
     const doc = await users().findOne({ email });
     // Compare even when the user is missing so response timing doesn't leak accounts.
-    const hash = doc?.passwordHash ?? "$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidinva";
+    const hash =
+      doc?.passwordHash ??
+      "$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidinva";
     const ok = await bcrypt.compare(password, hash);
 
     if (!doc || !ok) return fail(res, 401, "Incorrect email or password");
@@ -224,14 +242,19 @@ export async function updateProfile(req: Request, res: Response) {
   if (body.username !== undefined) {
     const username = cleanString(body.username, 30);
     if (username.length < 3 || !USERNAME_RE.test(username)) {
-      return fail(res, 400, "Username must be 3-30 characters (letters, numbers, _ . -)");
+      return fail(
+        res,
+        400,
+        "Username must be 3-30 characters (letters, numbers, _ . -)",
+      );
     }
     updates.username = username;
   }
 
   if (body.email !== undefined) {
     const email = normalizeEmail(body.email);
-    if (!EMAIL_RE.test(email)) return fail(res, 400, "Enter a valid email address");
+    if (!EMAIL_RE.test(email))
+      return fail(res, 400, "Enter a valid email address");
     updates.email = email;
   }
 
@@ -259,11 +282,19 @@ export async function updateProfile(req: Request, res: Response) {
 
 export async function changePassword(req: Request, res: Response) {
   const userId = res.locals.userId as ObjectId;
-  const currentPassword = typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "";
-  const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
+  const currentPassword =
+    typeof req.body?.currentPassword === "string"
+      ? req.body.currentPassword
+      : "";
+  const newPassword =
+    typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
 
   if (!currentPassword || newPassword.length < 8) {
-    return fail(res, 400, "Current password and a new password of at least 8 characters are required");
+    return fail(
+      res,
+      400,
+      "Current password and a new password of at least 8 characters are required",
+    );
   }
 
   try {
@@ -275,7 +306,12 @@ export async function changePassword(req: Request, res: Response) {
 
     await users().updateOne(
       { _id: userId },
-      { $set: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_ROUNDS), updatedAt: new Date() } },
+      {
+        $set: {
+          passwordHash: await bcrypt.hash(newPassword, BCRYPT_ROUNDS),
+          updatedAt: new Date(),
+        },
+      },
     );
 
     return res.json({ ok: true });

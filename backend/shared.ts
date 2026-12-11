@@ -1,13 +1,16 @@
 export const PAGE_SIZE = 15;
 
 export function requireEnv(name: string): string {
-    const value = process.env[name];
-    if (!value) throw new Error(`${name} is not set`);
-    return value;
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set`);
+  return value;
 }
 
 export function toParams(
-  input: Record<string, string | number | boolean | string[] | null | undefined>,
+  input: Record<
+    string,
+    string | number | boolean | string[] | null | undefined
+  >,
 ): URLSearchParams {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(input)) {
@@ -17,7 +20,6 @@ export function toParams(
   }
   return params;
 }
-
 
 export function safePage(page: unknown): number {
   const n = Math.floor(Number(page));

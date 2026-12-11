@@ -1,0 +1,22 @@
+{
+  "name": "refera",
+  "version": "1.0.0",
+  "description": "This is the Refera repository. Building simpler research paths",
+  "homepage": "https://github.com/diremu/Refera#readme",
+  "bugs": {
+    "url": "https://github.com/diremu/Refera/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/diremu/Refera.git"
+  },
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2"
+  }
+}

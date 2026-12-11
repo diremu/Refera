@@ -55,7 +55,9 @@ export async function connectDb(): Promise<void> {
     } catch (err) {
       lastError = err;
       const message = err instanceof Error ? err.message : String(err);
-      console.error(`MongoDB connection attempt ${attempt}/${CONNECT_ATTEMPTS} failed: ${message}`);
+      console.error(
+        `MongoDB connection attempt ${attempt}/${CONNECT_ATTEMPTS} failed: ${message}`,
+      );
 
       if (attempt < CONNECT_ATTEMPTS) {
         await new Promise((resolve) => setTimeout(resolve, attempt * 2_000));
@@ -82,7 +84,8 @@ export async function closeDb(): Promise<void> {
   db = undefined;
 }
 
-export const users = (): Collection<UserDoc> => getDb().collection<UserDoc>("users");
+export const users = (): Collection<UserDoc> =>
+  getDb().collection<UserDoc>("users");
 export const savedReferences = (): Collection<SavedReferenceDoc> =>
   getDb().collection<SavedReferenceDoc>("savedReferences");
 export const searchHistory = (): Collection<SearchHistoryDoc> =>
