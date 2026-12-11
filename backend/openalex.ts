@@ -1,4 +1,9 @@
-import type { Result, SearchForm, EraObject, OpenAlexResponse } from "./types.ts";
+import type {
+  Result,
+  SearchForm,
+  EraObject,
+  OpenAlexResponse,
+} from "./types.ts";
 import { disciplines } from "./disciplines.ts";
 import { requireEnv, toParams, PAGE_SIZE, safePage } from "./shared.ts";
 
@@ -46,7 +51,8 @@ export async function openAlexSearch({
   discipline,
 }: SearchForm): Promise<Result[]> {
   const apiKey = requireEnv("OPENALEX_KEY");
-  if (apiKey === '') throw new Error("OpenAlex API key is not set in environment variables.");
+  if (apiKey === "")
+    throw new Error("OpenAlex API key is not set in environment variables.");
 
   const filters: string[] = [];
   const range = parseEra(eraObject);
@@ -88,7 +94,7 @@ export async function openAlexSearch({
     throw new Error(`OpenAlex request failed with status ${res.status}`);
   }
 
-  const data: OpenAlexResponse = (await res.json()) as OpenAlexResponse
+  const data: OpenAlexResponse = (await res.json()) as OpenAlexResponse;
   return (data.results ?? []).map((re) => {
     const year = re.publication_year ?? null;
     const venue = re.primary_location?.source?.display_name;

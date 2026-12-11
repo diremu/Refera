@@ -11,7 +11,7 @@ const first = (v: string | string[] | null | undefined): string | null =>
 const stripTags = (s: string | null | undefined): string | null =>
   s?.replace(/<[^>]*>/g, "") ?? null;
 
- function parseBodleianDate(
+function parseBodleianDate(
   raw: string | string[] | null | undefined,
 ): DateInfo {
   const text = ([] as string[])
@@ -71,7 +71,8 @@ export default async function bodleianSearch({
   page,
 }: SearchForm): Promise<Result[]> {
   const baseUrl = requireEnv("BODLEIAN_API");
-  if (baseUrl === '') throw new Error("BODLEIAN_API is not set in environment variables.");
+  if (baseUrl === "")
+    throw new Error("BODLEIAN_API is not set in environment variables.");
 
   const { yearStart, yearEnd } = eraObject ?? {
     yearStart: null,

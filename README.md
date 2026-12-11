@@ -19,10 +19,10 @@ Refera is a search tool that finds academic papers, articles and archive materia
 
 ## Tech stack
 
-| Layer | Tools |
-| --- | --- |
-| Frontend | React, TypeScript, Tailwind CSS |
-| Backend | Node.js, Express, TypeScript |
+| Layer        | Tools                                                        |
+| ------------ | ------------------------------------------------------------ |
+| Frontend     | React, TypeScript, Tailwind CSS                              |
+| Backend      | Node.js, Express, TypeScript                                 |
 | Data sources | SerpApi (Google Scholar), OpenAlex API, Digital Bodleian API |
 
 ## Project structure
@@ -103,15 +103,15 @@ Returns the list of discipline names for the filter dropdown.
 
 Sessions are JWTs stored in an `httpOnly`, `SameSite=Lax` cookie (`refera_session`). All handlers accept `Authorization: Bearer <token>` as well.
 
-| Method | Path | Body | Auth | Notes |
-| --- | --- | --- | --- | --- |
-| `POST` | `/auth/signup` | `{ username, email, password }` | — | Creates the account and signs in |
-| `POST` | `/auth/signin` | `{ email, password, remember? }` | — | `remember: true` keeps the cookie for 30 days; otherwise it is a browser-session cookie |
-| `POST` | `/auth/signout` | — | — | Clears the cookie |
-| `GET` | `/auth/me` | — | ✓ | Returns the signed-in user, used to restore sessions on load |
-| `POST` | `/auth/change-password` | `{ currentPassword, newPassword }` | ✓ | |
-| `PATCH` | `/user/profile` | any of `name, username, email, role, bio, avatar` | ✓ | Returns the updated user |
-| `DELETE` | `/user/account` | — | ✓ | Deletes the account and its saved data |
+| Method   | Path                    | Body                                              | Auth | Notes                                                                                   |
+| -------- | ----------------------- | ------------------------------------------------- | ---- | --------------------------------------------------------------------------------------- |
+| `POST`   | `/auth/signup`          | `{ username, email, password }`                   | —    | Creates the account and signs in                                                        |
+| `POST`   | `/auth/signin`          | `{ email, password, remember? }`                  | —    | `remember: true` keeps the cookie for 30 days; otherwise it is a browser-session cookie |
+| `POST`   | `/auth/signout`         | —                                                 | —    | Clears the cookie                                                                       |
+| `GET`    | `/auth/me`              | —                                                 | ✓    | Returns the signed-in user, used to restore sessions on load                            |
+| `POST`   | `/auth/change-password` | `{ currentPassword, newPassword }`                | ✓    |                                                                                         |
+| `PATCH`  | `/user/profile`         | any of `name, username, email, role, bio, avatar` | ✓    | Returns the updated user                                                                |
+| `DELETE` | `/user/account`         | —                                                 | ✓    | Deletes the account and its saved data                                                  |
 
 Successful auth responses look like:
 

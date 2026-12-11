@@ -10,7 +10,7 @@ export type User = {
   savedReferencesCount: number;
   searchHistoryCount: number;
   createdAt: string;
-}
+};
 
 export interface SignInInput {
   email: string;
@@ -25,7 +25,7 @@ export interface SignUpInput {
   name?: string;
 }
 
-export type ProfileUpdates = Partial<Pick<User, "username" | "name" | "email">>;
+export type ProfileUpdates = Partial<Pick<User, 'username' | 'name' | 'email'>>;
 
 export interface ChangePasswordInput {
   currentPassword: string;

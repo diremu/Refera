@@ -9,7 +9,7 @@ export function makeKey(source, form) {
     form.eraObject,
     form.arOnly === true,
     form.page ?? 1,
-    form.discipline ?? 'All',
+    form.discipline ?? "All",
   ]);
 }
 
@@ -17,17 +17,17 @@ export function cached(key, fn, ttl = DEFAULT_TTL) {
   const hit = store.get(key);
   if (hit && hit.expires > Date.now()) {
     console.log("cache hit:", key);
-    store.delete(key);       
+    store.delete(key);
     store.set(key, hit);
     return hit.promise;
   }
 
   const promise = fn().catch((err) => {
-    if (store.get(key)?.promise === promise) store.delete(key); 
+    if (store.get(key)?.promise === promise) store.delete(key);
     throw err;
   });
 
   store.set(key, { promise, expires: Date.now() + ttl });
-  if (store.size > MAX_ENTRIES) store.delete(store.keys().next().value); 
+  if (store.size > MAX_ENTRIES) store.delete(store.keys().next().value);
   return promise;
 }

@@ -1,5 +1,4 @@
-import type { User } from "../shared/types";
-
+import type { User } from '../shared/types';
 
 const USER_KEY = 'refera.user.v1';
 

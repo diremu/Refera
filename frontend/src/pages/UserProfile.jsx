@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { FaUserEdit, FaBookmark, FaSearch, FaSignOutAlt, FaUserCheck, FaCheck } from 'react-icons/fa';
+import {
+  FaUserEdit,
+  FaBookmark,
+  FaSearch,
+  FaSignOutAlt,
+  FaUserCheck,
+  FaCheck,
+} from 'react-icons/fa';
 import {
   selectUser,
   selectIsAuthenticated,
@@ -10,7 +17,7 @@ import {
   signOutUser,
 } from '../store/userSlice';
 import AuthNavbar from '../components/AuthNavbar';
-import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 const UserProfile = () => {
   const user = useAppSelector(selectUser);
@@ -60,7 +67,7 @@ const UserProfile = () => {
           email: formData.email,
           role: formData.role,
           bio: formData.bio,
-        }),
+        })
       ).unwrap();
       setIsEditing(false);
       setSavedSuccess(true);
@@ -97,7 +104,8 @@ const UserProfile = () => {
           </div>
           <h2 className="text-2xl font-bold mb-2">You are logged out</h2>
           <p className="text-gray-600 mb-6">
-            Sign in to view your user profile, saved references, and search history.
+            Sign in to view your user profile, saved references, and search
+            history.
           </p>
           <div className="flex gap-4 justify-center">
             <Link
@@ -140,7 +148,10 @@ const UserProfile = () => {
                 alt={user.name}
                 className="w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-gray-200 object-cover shadow-sm"
               />
-              <span className="absolute bottom-1 right-1 bg-emerald-500 border-2 border-white w-5 h-5 rounded-full" title="Signed in" />
+              <span
+                className="absolute bottom-1 right-1 bg-emerald-500 border-2 border-white w-5 h-5 rounded-full"
+                title="Signed in"
+              />
             </div>
 
             <div className="flex-1 text-center md:text-left">
@@ -155,7 +166,9 @@ const UserProfile = () => {
                 </div>
                 <div className="flex items-center justify-center md:justify-end gap-3 mt-2 md:mt-0">
                   <button
-                    onClick={() => (isEditing ? setIsEditing(false) : startEditing())}
+                    onClick={() =>
+                      isEditing ? setIsEditing(false) : startEditing()
+                    }
                     className="flex items-center gap-2 py-2 px-4 border border-gray-300 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                   >
                     <FaUserEdit className="w-4 h-4" />
@@ -183,7 +196,8 @@ const UserProfile = () => {
               </div>
 
               <p className="mt-4 text-gray-600 max-w-2xl text-sm leading-relaxed">
-                {user.bio || 'No bio provided yet. Use Edit Profile to add one.'}
+                {user.bio ||
+                  'No bio provided yet. Use Edit Profile to add one.'}
               </p>
             </div>
           </div>
@@ -199,7 +213,9 @@ const UserProfile = () => {
               <p className="text-2xl font-bold font-jbmono text-[#0f172a]">
                 {user.savedReferencesCount ?? 0}
               </p>
-              <p className="text-sm text-gray-600">Saved References & Citations</p>
+              <p className="text-sm text-gray-600">
+                Saved References & Citations
+              </p>
             </div>
           </div>
 
@@ -235,7 +251,10 @@ const UserProfile = () => {
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-1">
+                  <label
+                    htmlFor="name"
+                    className="block text-sm font-semibold text-gray-700 mb-1"
+                  >
                     Full Name
                   </label>
                   <input
@@ -250,7 +269,10 @@ const UserProfile = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="username" className="block text-sm font-semibold text-gray-700 mb-1">
+                  <label
+                    htmlFor="username"
+                    className="block text-sm font-semibold text-gray-700 mb-1"
+                  >
                     Username
                   </label>
                   <input
@@ -269,7 +291,10 @@ const UserProfile = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-1">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-semibold text-gray-700 mb-1"
+                  >
                     Email Address
                   </label>
                   <input
@@ -284,7 +309,10 @@ const UserProfile = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="role" className="block text-sm font-semibold text-gray-700 mb-1">
+                  <label
+                    htmlFor="role"
+                    className="block text-sm font-semibold text-gray-700 mb-1"
+                  >
                     Academic Role / Field
                   </label>
                   <input
@@ -300,7 +328,10 @@ const UserProfile = () => {
               </div>
 
               <div>
-                <label htmlFor="bio" className="block text-sm font-semibold text-gray-700 mb-1">
+                <label
+                  htmlFor="bio"
+                  className="block text-sm font-semibold text-gray-700 mb-1"
+                >
                   Bio / Research Focus
                 </label>
                 <textarea
@@ -341,16 +372,18 @@ const UserProfile = () => {
             <div className="text-sm text-gray-600 space-y-3 font-grotesk">
               <p>
                 <strong className="text-gray-800">User ID:</strong>{' '}
-                <code className="font-jbmono bg-gray-100 px-2 py-0.5 rounded">{user.id}</code>
+                <code className="font-jbmono bg-gray-100 px-2 py-0.5 rounded">
+                  {user.id}
+                </code>
               </p>
               <p>
-                <strong className="text-gray-800">Session:</strong> Secured with an
-                httpOnly cookie. Checking “Keep me signed in” keeps this
+                <strong className="text-gray-800">Session:</strong> Secured with
+                an httpOnly cookie. Checking “Keep me signed in” keeps this
                 device signed in for 30 days.
               </p>
               <p>
-                <strong className="text-gray-800">Profile data:</strong> Stored in
-                MongoDB and editable above.
+                <strong className="text-gray-800">Profile data:</strong> Stored
+                in MongoDB and editable above.
               </p>
             </div>
           </div>

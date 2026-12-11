@@ -7,18 +7,24 @@ type Props = {
 };
 
 const thumb =
-  "pointer-events-none absolute inset-0 h-6 w-full appearance-none bg-transparent " +
-  "[&::-webkit-slider-runnable-track]:appearance-none [&::-moz-range-track]:bg-transparent " +
-  "[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none " +
-  "[&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full " +
-  "[&::-webkit-slider-thumb]:bg-[#0f172a] [&::-webkit-slider-thumb]:cursor-grab " +
-  "[&::-webkit-slider-thumb]:transition-transform [&:active::-webkit-slider-thumb]:scale-125 " +
-  "[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 " +
-  "[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 " +
-  "[&::-moz-range-thumb]:bg-[#0f172a] [&::-moz-range-thumb]:cursor-grab " +
-  "[&::-moz-range-thumb]:transition-transform [&:active::-moz-range-thumb]:scale-125";
+  'pointer-events-none absolute inset-0 h-6 w-full appearance-none bg-transparent ' +
+  '[&::-webkit-slider-runnable-track]:appearance-none [&::-moz-range-track]:bg-transparent ' +
+  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none ' +
+  '[&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full ' +
+  '[&::-webkit-slider-thumb]:bg-[#0f172a] [&::-webkit-slider-thumb]:cursor-grab ' +
+  '[&::-webkit-slider-thumb]:transition-transform [&:active::-webkit-slider-thumb]:scale-125 ' +
+  '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 ' +
+  '[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 ' +
+  '[&::-moz-range-thumb]:bg-[#0f172a] [&::-moz-range-thumb]:cursor-grab ' +
+  '[&::-moz-range-thumb]:transition-transform [&:active::-moz-range-thumb]:scale-125';
 
-export default function RangeYearSlider({ min, max, value, singleYear, onChange }: Props) {
+export default function RangeYearSlider({
+  min,
+  max,
+  value,
+  singleYear,
+  onChange,
+}: Props) {
   const [start, end] = value;
   const ratio = (year: number) => (year - min) / (max - min);
 
@@ -44,7 +50,9 @@ export default function RangeYearSlider({ min, max, value, singleYear, onChange 
         <div className="pointer-events-none absolute inset-x-2 top-1/2 h-1 -translate-y-1/2 rounded bg-gray-200">
           <div
             className="absolute inset-y-0 w-full origin-left rounded bg-[#0f172a] will-change-transform"
-            style={{ transform: `translateX(${fillOffset * 100}%) scaleX(${fillSize})` }}
+            style={{
+              transform: `translateX(${fillOffset * 100}%) scaleX(${fillSize})`,
+            }}
           />
         </div>
 
@@ -69,7 +77,9 @@ export default function RangeYearSlider({ min, max, value, singleYear, onChange 
               min={min}
               max={max}
               value={start}
-              onChange={(e) => onChange([Math.min(Number(e.target.value), end), end])}
+              onChange={(e) =>
+                onChange([Math.min(Number(e.target.value), end), end])
+              }
               className={thumb}
               // when both thumbs reach the far right, keep the start thumb on top so it can still be dragged back
               style={{ zIndex: start > max - (max - min) / 10 ? 5 : 3 }}
@@ -80,7 +90,9 @@ export default function RangeYearSlider({ min, max, value, singleYear, onChange 
               min={min}
               max={max}
               value={end}
-              onChange={(e) => onChange([start, Math.max(Number(e.target.value), start)])}
+              onChange={(e) =>
+                onChange([start, Math.max(Number(e.target.value), start)])
+              }
               className={thumb}
               style={{ zIndex: 4 }}
             />

@@ -1,24 +1,24 @@
-import { FaArrowRight, FaGoogle, FaRedditAlien } from "react-icons/fa";
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import AuthNavbar from "../components/AuthNavbar";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { selectUserLoading, signInUser } from "../store/userSlice";
+import { FaArrowRight, FaGoogle, FaRedditAlien } from 'react-icons/fa';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import AuthNavbar from '../components/AuthNavbar';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { selectUserLoading, signInUser } from '../store/userSlice';
 
 function Signin() {
   const [formData, setFormData] = useState({
-    email: "",
-    password: "",
+    email: '',
+    password: '',
     signin_session: false,
   });
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const loading = useAppSelector(selectUserLoading);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setError('');
 
     try {
       await dispatch(
@@ -26,11 +26,11 @@ function Signin() {
           email: formData.email,
           password: formData.password,
           remember: formData.signin_session,
-        }),
+        })
       ).unwrap();
-      navigate("/profile");
+      navigate('/profile');
     } catch (err) {
-      setError(err?.message || "Could not sign in. Try again.");
+      setError(err?.message || 'Could not sign in. Try again.');
     }
   };
 
@@ -140,7 +140,7 @@ function Signin() {
               disabled={loading}
               className="w-full my-4 py-4 px-10 rounded-md bg-[#000722] font-semibold text-white flex gap-2 items-center font-grotesk justify-center disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span>{loading ? "Signing in…" : "Sign In"}</span>
+              <span>{loading ? 'Signing in…' : 'Sign In'}</span>
               <FaArrowRight />
             </button>
           </div>
@@ -149,7 +149,7 @@ function Signin() {
             id="sign-up"
             className="mt-4 text-center text-gray-700 font-grotesk"
           >
-            Don't have an account?{" "}
+            Don't have an account?{' '}
             <Link to="/signup" className="underline font-bold text-black">
               Sign up
             </Link>

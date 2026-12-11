@@ -25,7 +25,8 @@ export async function googleSearch({
   page,
 }: SearchForm): Promise<Result[]> {
   const apiKey = requireEnv("SERPAPI_KEY");
-  if (apiKey === "") throw new Error("SERPAPI KEY is not set in environment variables.");
+  if (apiKey === "")
+    throw new Error("SERPAPI KEY is not set in environment variables.");
   const currentPage = safePage(page);
   const q = [
     searchStr.trim(),
@@ -34,20 +35,20 @@ export async function googleSearch({
   ]
     .filter(Boolean)
     .join(" ");
-    const data = await getJson({
-      engine: "google_scholar",
-      q,
-      hl: "en",
-      api_key: apiKey,
-      start: currentPage * 10,
-      num: String(PAGE_SIZE),
-      ...(eraObject.yearStart !== null ? { as_ylo: eraObject.yearStart } : {}),
-      ...(eraObject.yearEnd !== null ? { as_yhi: eraObject.yearEnd } : {}),
-      json_restrictor: "organic_results, search_information",
-      // can also add serpapi_pagination but unsure how to wield it for now
-    });
-    
-    const organic: SerpOrganicResult[] = data.organic_results ?? [];
+  const data = await getJson({
+    engine: "google_scholar",
+    q,
+    hl: "en",
+    api_key: apiKey,
+    start: currentPage * 10,
+    num: String(PAGE_SIZE),
+    ...(eraObject.yearStart !== null ? { as_ylo: eraObject.yearStart } : {}),
+    ...(eraObject.yearEnd !== null ? { as_yhi: eraObject.yearEnd } : {}),
+    json_restrictor: "organic_results, search_information",
+    // can also add serpapi_pagination but unsure how to wield it for now
+  });
+
+  const organic: SerpOrganicResult[] = data.organic_results ?? [];
 
   return organic.map((r): Result => {
     const year = extractYear(r.publication_info?.summary);

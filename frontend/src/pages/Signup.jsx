@@ -1,33 +1,33 @@
-import { FaGoogle, FaRedditAlien, FaArrowRight } from "react-icons/fa";
-import { useState } from "react";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { Link, useNavigate } from "react-router-dom";
-import AuthNavbar from "../components/AuthNavbar";
-import { selectUserLoading, signUpUser } from "../store/userSlice";
+import { FaGoogle, FaRedditAlien, FaArrowRight } from 'react-icons/fa';
+import { useState } from 'react';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { Link, useNavigate } from 'react-router-dom';
+import AuthNavbar from '../components/AuthNavbar';
+import { selectUserLoading, signUpUser } from '../store/userSlice';
 
 const Signup = () => {
   const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    password: "",
+    username: '',
+    email: '',
+    password: '',
   });
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const loading = useAppSelector(selectUserLoading);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setError('');
 
     if (!termsAccepted) {
-      setError("Please accept the Terms and Conditions to create an account.");
+      setError('Please accept the Terms and Conditions to create an account.');
       return;
     }
 
     if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError('Password must be at least 8 characters.');
       return;
     }
 
@@ -37,11 +37,11 @@ const Signup = () => {
           username: formData.username,
           email: formData.email,
           password: formData.password,
-        }),
+        })
       ).unwrap();
-      navigate("/profile");
+      navigate('/profile');
     } catch (err) {
-      setError(err?.message || "Could not create your account. Try again.");
+      setError(err?.message || 'Could not create your account. Try again.');
     }
   };
 
@@ -51,7 +51,9 @@ const Signup = () => {
       <div className="mx-4 my-8 max-w-125 self-center p-6 border-[1.5px] bg-white border-solid border-gray-300 rounded-md flex flex-col items-center justify-center">
         <form onSubmit={handleSubmit} className="w-full">
           <div id="headers" className="mb-4">
-            <h1 className="font-bold text-left md:text-4xl">Create your Refera Account</h1>
+            <h1 className="font-bold text-left md:text-4xl">
+              Create your Refera Account
+            </h1>
             <p className="text-left text-gray-700">
               Access your search history across devices, and save your saved
               references at your fingertips.
@@ -85,9 +87,7 @@ const Signup = () => {
           </div>
           <div className="flex w-full items-center gap-4 my-4">
             <span className="h-px flex-1 bg-gray-300" />
-            <p className="shrink-0 text-gray-700">
-              or register with email
-            </p>
+            <p className="shrink-0 text-gray-700">or register with email</p>
             <span className="h-px flex-1 bg-gray-300" />
           </div>
           <div id="manual-signup">
@@ -153,7 +153,7 @@ const Signup = () => {
                 className="mt-1 h-4 w-4 shrink-0"
               />
               <label htmlFor="terms" className="text-left leading-5">
-                I agree to the{" "}
+                I agree to the{' '}
                 <a
                   href="/terms"
                   target="_blank"
@@ -161,7 +161,7 @@ const Signup = () => {
                   className="underline"
                 >
                   Terms and Conditions
-                </a>{" "}
+                </a>{' '}
                 of Refera.
               </label>
             </div>
@@ -170,7 +170,7 @@ const Signup = () => {
               disabled={!termsAccepted || loading}
               className="w-full my-4 py-4 px-10 rounded-md bg-[#000722] font-semibold text-white flex gap-2 items-center font-grotesk justify-center disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span>{loading ? "Creating account…" : "Create Account"}</span>
+              <span>{loading ? 'Creating account…' : 'Create Account'}</span>
               <FaArrowRight />
             </button>
           </div>
@@ -179,7 +179,7 @@ const Signup = () => {
             id="sign-in"
             className="mt-4 text-center text-gray-700 font-grotesk"
           >
-            Already have an account?{" "}
+            Already have an account?{' '}
             <Link to="/signin" className="underline font-bold text-black">
               Sign in
             </Link>

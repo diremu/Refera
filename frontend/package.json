@@ -9,6 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview"
   },
+  "lint-staged": {
+    "**/*": "prettier --write --ignore-unknown"
+  },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
     "@tailwindcss/vite": "^4.3.3",
