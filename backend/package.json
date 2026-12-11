@@ -7,9 +7,9 @@
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon server.js",
-    "dev": "node server.js",
-    "prepare": "husky"
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "node server.js"
   },
   "lint-staged": {
     "**/*": "prettier --write --ignore-unknown"
@@ -32,9 +32,6 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2",
     "typescript": "^7.0.2"
   }
 }
