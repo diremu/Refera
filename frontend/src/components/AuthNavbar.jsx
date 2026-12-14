@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 
 const AuthNavbar = () => {
   return (
-    <nav className="px-4 md:px-12 py-2 flex justify-between items-center w-full border-b-[1.5px] border-gray-300">
-      <div className="flex items-center space-x-4 h-20">
+    <nav className="px-4 lg:px-12 py-2 flex justify-between items-center w-full border-b-[1.5px] border-gray-300">
+      <div className="flex min-w-0 items-center space-x-4 h-20">
         <Link to="/" id="title-bar" className="flex items-center space-x-2">
           <img
             src="/popup-bg.jpg"

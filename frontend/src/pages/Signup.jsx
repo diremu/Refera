@@ -17,6 +17,16 @@ const Signup = () => {
   const navigate = useNavigate();
   const loading = useAppSelector(selectUserLoading);
 
+  const socialBtn =
+    'group w-[90%] flex items-center justify-center rounded-md border border-gray-300 bg-white p-2 ' +
+    'cursor-pointer transition duration-200 ease-out ' +
+    'hover:-translate-y-0.5 hover:border-gray-400 hover:bg-gray-50 hover:shadow-md ' +
+    'active:translate-y-0 active:scale-[0.98] active:shadow-none ' +
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f172a]/40 ' +
+    'motion-reduce:transition-none motion-reduce:transform-none';
+
+  const socialIcon = 'transition-transform duration-200 group-hover:scale-110';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -39,7 +49,7 @@ const Signup = () => {
           password: formData.password,
         })
       ).unwrap();
-      navigate('/profile');
+      navigate('/');
     } catch (err) {
       setError(err?.message || 'Could not create your account. Try again.');
     }
@@ -69,21 +79,23 @@ const Signup = () => {
             </p>
           )}
 
-          <div id="quick-signup" className="w-full flex flex-col gap-2">
-            <div
-              id="google-signup"
-              className="border border-gray-300 rounded-md p-2 flex justify-center items-center w-[90%]"
-            >
-              <FaGoogle />
+          <div
+            id="quick-signup"
+            className="w-full flex flex-col gap-2 items-center"
+          >
+            <button id="google-signup" type="button" className={socialBtn}>
+              <FaGoogle
+                className={`${socialIcon} group-hover:text-[#4285F4]`}
+              />
               <span className="ml-2 font-semibold">Sign up with Google</span>
-            </div>
-            <div
-              id="reddit-signup"
-              className="border border-gray-300 rounded-md p-2 flex justify-center items-center w-[90%]"
-            >
-              <FaRedditAlien />
+            </button>
+
+            <button id="reddit-signup" type="button" className={socialBtn}>
+              <FaRedditAlien
+                className={`${socialIcon} group-hover:text-[#FF4500]`}
+              />
               <span className="ml-2 font-semibold">Sign up with Reddit</span>
-            </div>
+            </button>
           </div>
           <div className="flex w-full items-center gap-4 my-4">
             <span className="h-px flex-1 bg-gray-300" />
@@ -141,6 +153,7 @@ const Signup = () => {
                 }
                 className="border border-gray-300 rounded-md p-2 placeholder:px-2"
                 minLength={8}
+                maxLength={20}
                 required
               />
             </div>
@@ -150,7 +163,7 @@ const Signup = () => {
                 id="terms"
                 checked={termsAccepted}
                 onChange={(e) => setTermsAccepted(e.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0"
+                className="mt-1 h-4 w-4 shrink-0 relative peer bg-black checkbox"
               />
               <label htmlFor="terms" className="text-left leading-5">
                 I agree to the{' '}
@@ -164,10 +177,25 @@ const Signup = () => {
                 </a>{' '}
                 of Refera.
               </label>
+              <svg
+                className="
+                  absolute 
+                  w-4 h-4 mt-1
+                  hidden peer-checked:block pointer-events-none text-white ml-auto"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
             </div>
             <button
               type="submit"
-              disabled={!termsAccepted || loading}
+              disabled={(!termsAccepted && formData.email && formData.password && formData.password) || loading}
               className="w-full my-4 py-4 px-10 rounded-md bg-[#000722] font-semibold text-white flex gap-2 items-center font-grotesk justify-center disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>{loading ? 'Creating account…' : 'Create Account'}</span>

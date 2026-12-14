@@ -1,7 +1,8 @@
 import { IoSearchOutline } from 'react-icons/io5';
 import { FaArrowRight } from 'react-icons/fa';
-import RangeYearSlider from './RangeYearSlider';
 import { FaSpinner } from 'react-icons/fa6';
+import { TbLoader4 } from 'react-icons/tb';
+import RangeYearSlider from './RangeYearSlider';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Result, type ResultObject } from './Result';
 import { useDismiss } from '../hooks/useDismiss';
@@ -20,6 +21,7 @@ function Search() {
     'relevance'
   );
   const [searchResults, setSearchResults] = useState<ResultObject[]>([]);
+  const [searches, setSearches] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
   const [range, setRange] = useState<[number, number]>([minYear, currentYear]);
   const [allEras, setAllEras] = useState<boolean>(true);
@@ -43,11 +45,16 @@ function Search() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
+    setError('');
     if (searchStr == lastQuery) {
       setLoading(false);
       return;
     }
-    setError('');
+    if (searchStr.trim() === '') {
+      setError('Please enter a search query');
+      setLoading(false);
+      return;
+    }
     const eraObject = {
       yearStart: allEras ? null : range[0],
       yearEnd: allEras
@@ -57,18 +64,21 @@ function Search() {
           : range[1],
     };
     try {
-      const res = await fetch(`http://localhost:3000/search`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          searchStr,
-          arOnly,
-          eraObject,
-          discipline,
-          source,
-          page,
-        }),
-      });
+      const res = await fetch(
+        `${import.meta.env.PROD ? import.meta.env.VITE_API_PROD_URL : import.meta.env.VITE_API_URL}/search`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            searchStr,
+            arOnly,
+            eraObject,
+            discipline,
+            source,
+            page,
+          }),
+        }
+      );
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(
@@ -79,7 +89,7 @@ function Search() {
       const data = await res.json();
       const list = data.results ?? [];
       setSearchResults(list);
-
+      setSearches((s) => s + 1);
       const messages: string[] = (data.errors ?? []).map(
         (er: { source: string; message: string }) =>
           `${er.source}: ${er.message}`
@@ -99,7 +109,9 @@ function Search() {
     const controller = new AbortController();
     (async () => {
       try {
-        const disciplines = await fetch('http://localhost:3000/disciplines');
+        const disciplines = await fetch(
+          `${import.meta.env.PROD ? import.meta.env.VITE_API_PROD_URL : import.meta.env.VITE_API_URL}/disciplines`
+        );
         setDisciplines(await disciplines.json());
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
@@ -133,10 +145,19 @@ function Search() {
           />
 
           <button
-            className="rounded-md text-white bg-[#0f172a] flex items-center py-3 px-4 font-grotesk ml-auto"
+            className="rounded-md text-white bg-[#0f172a] flex items-center py-3 px-4 font-grotesk ml-auto hover:bg-[#1e293b] transition-colors"
             type="submit"
+            disabled={loading}
           >
-            Search <FaArrowRight className="mx-2" />
+            {!loading ? (
+              <>
+                Search <FaArrowRight className="mx-2" />
+              </>
+            ) : (
+              <>
+                Searching... <TbLoader4 className="animate-spin mx-2" />
+              </>
+            )}
           </button>
         </div>
         <div className="flex justify-around w-[80vw] max-w-175 flex-wrap gap-2 md:gap-0 mx-auto font-grotesk">
@@ -197,20 +218,34 @@ function Search() {
               </div>
             )}
           </div>
-          <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border mt-4">
+          <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border gap-2 mt-4 flex">
             <input
               type="checkbox"
               id="peer-review"
-              className="text-black bg-black"
+              className="text-black bg-black checkbox shrink-0 relative peer"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setArOnly(e.target.checked);
               }}
               checked={arOnly}
             />
-            {/* checkbox 'currently bugged and not storing properly */}
-            <label htmlFor="peer-review" className="pl-2">
+            <label htmlFor="peer-review">
               Articles Only
             </label>
+            <svg
+              className="
+                absolute 
+                w-4 h-4 mt-1
+                hidden peer-checked:block pointer-events-none text-white ml-auto"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
           </div>
           <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border mt-4">
             <label htmlFor="discipline" className="text-gray-400 mr-4">
@@ -251,8 +286,10 @@ function Search() {
           className="flex justify-between md:w-200 md:max-w-[70vw] w-[90vw] mx-auto font-grotesk mt-6 mb-4 border-b border-b-gray-200"
         >
           <p className="text-wrap">
-            {searchResults.length} materials found across{' '}
-            {source == 'All' ? 'all sources' : `the  ${source}`}
+            {searches > 0 ? (`${searchResults.length} materials found across sources
+              {${source} == 'All' ? 'all sources' : the  ${source}}`) :
+              'Make a search!'
+            }
           </p>
           <span>
             <label htmlFor="sortBy" className=" text-gray-400 text-sm mr-4">
@@ -281,11 +318,13 @@ function Search() {
         </div>
         <div
           id="pagination"
-          className="flex justify-between align-center md:w-200 md:max-w-[70vw] w-[90vw] mx-auto font-grotesk text-gray-500 text-xs mt-2 mb-6"
+          className={searches && resultsList.length  ? "flex justify-between align-center md:w-200 md:max-w-[70vw] w-[90vw] mx-auto font-grotesk text-gray-500 text-xs mt-2 mb-6": "hidden"}
         >
           <p className="text-wrap text-xs">
             {searchResults.length == 0
-              ? 'No results yet'
+              ? searches === 0
+                ? ''
+                : 'No results found'
               : `Page ${page} of ${searchResults.length} results`}
           </p>
           <div className="flex gap-2">
