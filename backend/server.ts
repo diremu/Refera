@@ -85,9 +85,12 @@ const adapters: Record<string, Adapter> = {
 app.get("/", (_req, res) =>
   res.json({ name: "Refera API", ok: true, health: "/health" }),
 );
-app.get("/disciplines", (_req, res) =>
-  res.json(["All", ...Object.keys(disciplines)]),
-);
+app.get("/disciplines", (_req, res) => {
+  const names = Object.keys(disciplines).sort((a, b) =>
+    a.localeCompare(b, "en", { sensitivity: "base" }),
+  );
+  res.json(["All", ...names]);
+});
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
 app.post("/search", searchLimiter, async (req, res) => {
