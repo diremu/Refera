@@ -138,7 +138,7 @@ function Search() {
         <div className="px-2 py-2 m-4 shadow-md md:rounded-md rounded-xl  md:w-[70vw] w-[90vw] mx-auto flex justify-start bg-white align-items-center border-[0.8px] border-gray-200">
           <IoSearchOutline className="my-auto mx-2" />
           <input
-            placeholder="One small step for man ..."
+            placeholder="A Study of ..."
             className="px-4 py-3 w-[80%] focus:outline-none"
             value={searchStr}
             onChange={(e) => setSearchStr(e.target.value)}
@@ -167,14 +167,16 @@ function Search() {
               aria-haspopup="true"
               aria-expanded={eraOpen}
               onClick={() => setEraOpen((o) => !o)}
-              className="bg-white px-4 py-1 rounded-3xl border-gray-300 border"
+              className="bg-white pl-4 pr-3 py-1 rounded-3xl border-gray-300 border flex items-center justify-between gap-2 w-44 shrink-0"
             >
-              <span className="text-gray-400 mr-2">Era:</span>
-              {allEras
-                ? 'All eras'
-                : singleYear
-                  ? range[0]
-                  : `${range[0]} - ${range[1] === currentYear ? 'Now' : range[1]}`}
+              <span className="text-gray-400">Era:</span>
+              <span className="whitespace-nowrap tabular-nums text-right">
+                {allEras
+                  ? 'All eras'
+                  : singleYear
+                    ? range[0]
+                    : `${range[0]} - ${range[1] === currentYear ? 'Now' : range[1]}`}
+              </span>
             </button>
 
             {eraOpen && (
@@ -189,8 +191,9 @@ function Search() {
                     setAllEras(false);
                   }}
                 />
-                <div className="mt-3 flex min-h-10 items-center justify-center rounded-b-xl bg-[#f8f9ff]">
-                  <input
+                <div className="mt-3 flex gap-2 min-h-10 items-center justify-center rounded-b-xl bg-[#f8f9ff]">
+                  <div className="flex justify-center gap-2">
+                    <input
                     type="checkbox"
                     id="allEra"
                     checked={allEras}
@@ -199,21 +202,56 @@ function Search() {
                       setRange([minYear, currentYear]);
                       setSingleYear(false);
                     }}
-                  />
-                  <label htmlFor="allEra" className="pl-2">
-                    All Eras
-                  </label>
-                  <input
-                    type="checkbox"
-                    id="singleYear"
-                    className="pl-2"
-                    checked={singleYear}
-                    onClick={() => {
-                      setSingleYear(!singleYear);
-                      setAllEras(false);
-                    }}
-                  />
-                  <label htmlFor="singleYear">Single Year</label>
+                    className="checkbox relative peer shrink-0"
+                    />
+                    <label htmlFor="allEra" className="">
+                      All Eras
+                    </label>
+                    <svg
+                      className="
+                        absolute 
+                        w-4 h-1 mt-1
+                        hidden peer-checked:block pointer-events-none text-white ml-auto"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+
+                    <div className="flex gap-2 justify-center">
+                      <input
+                        type="checkbox"
+                        id="singleYear"
+                        className="pl-2 checkbox"
+                        checked={singleYear}
+                        onClick={() => {
+                          setSingleYear(!singleYear);
+                          setAllEras(false);
+                        }}
+                      />
+                        <label htmlFor="singleYear">Single Year</label>
+                        <svg
+                          className="
+                            absolute 
+                            w-4 h-4 mt-1
+                            hidden peer-checked:block pointer-events-none text-white ml-auto"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>              
                 </div>
               </div>
             )}

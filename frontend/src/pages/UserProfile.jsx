@@ -16,7 +16,7 @@ import {
   saveProfile,
   signOutUser,
 } from '../store/userSlice';
-import AuthNavbar from '../components/AuthNavbar';
+import AuthNavbar from '../components/AuthNavbar.tsx';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 const UserProfile = () => {

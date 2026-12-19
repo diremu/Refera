@@ -1,7 +1,7 @@
 import { FaArrowRight, FaGoogle, FaRedditAlien } from 'react-icons/fa';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthNavbar from '../components/AuthNavbar';
+import AuthNavbar from '../components/AuthNavbar.tsx';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectUserLoading, signInUser } from '../store/userSlice';
 

@@ -2,7 +2,7 @@ import { FaGoogle, FaRedditAlien, FaArrowRight } from 'react-icons/fa';
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthNavbar from '../components/AuthNavbar';
+import AuthNavbar from '../components/AuthNavbar.tsx';
 import { selectUserLoading, signUpUser } from '../store/userSlice';
 
 const Signup = () => {
