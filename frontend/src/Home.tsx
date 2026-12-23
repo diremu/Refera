@@ -1,11 +1,9 @@
-import Navbar from './components/Navbar';
 import Search from './components/Search.tsx';
 import Footer from './components/Footer.tsx';
 
 function Home() {
   return (
     <div>
-      <Navbar />
       <main className="my-6 md:mx-auto mx-1 text-center">
         <p className="font-jbmono text-[#64748b] uppercase">
           Academic Media Searcher

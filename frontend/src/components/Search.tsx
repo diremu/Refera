@@ -1,7 +1,8 @@
 import { IoSearchOutline } from 'react-icons/io5';
 import { FaArrowRight } from 'react-icons/fa';
-import RangeYearSlider from './RangeYearSlider';
 import { FaSpinner } from 'react-icons/fa6';
+import { TbLoader4 } from 'react-icons/tb';
+import RangeYearSlider from './RangeYearSlider';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Result, type ResultObject } from './Result';
 import { useDismiss } from '../hooks/useDismiss';
@@ -20,6 +21,7 @@ function Search() {
     'relevance'
   );
   const [searchResults, setSearchResults] = useState<ResultObject[]>([]);
+  const [searches, setSearches] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
   const [range, setRange] = useState<[number, number]>([minYear, currentYear]);
   const [allEras, setAllEras] = useState<boolean>(true);
@@ -29,6 +31,8 @@ function Search() {
   const [page, setPage] = useState<number>(1);
   const eraRef = useRef<HTMLDivElement>(null);
   const closeEra = useCallback(() => setEraOpen(false), []);
+  const RETRY_DELAYS = [1000, 30000, 60000];
+  const MAX_ATTEMPTS = RETRY_DELAYS.length + 1;
   useDismiss(eraRef, eraOpen, closeEra);
 
   const sorted = useMemo(() => {
@@ -43,11 +47,16 @@ function Search() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
+    setError('');
     if (searchStr == lastQuery) {
       setLoading(false);
       return;
     }
-    setError('');
+    if (searchStr.trim() === '') {
+      setError('Please enter a search query');
+      setLoading(false);
+      return;
+    }
     const eraObject = {
       yearStart: allEras ? null : range[0],
       yearEnd: allEras
@@ -57,18 +66,21 @@ function Search() {
           : range[1],
     };
     try {
-      const res = await fetch(`http://localhost:3000/search`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          searchStr,
-          arOnly,
-          eraObject,
-          discipline,
-          source,
-          page,
-        }),
-      });
+      const res = await fetch(
+        `${import.meta.env.PROD ? import.meta.env.VITE_API_PROD_URL : import.meta.env.VITE_API_URL}/search`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            searchStr,
+            arOnly,
+            eraObject,
+            discipline,
+            source,
+            page,
+          }),
+        }
+      );
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(
@@ -79,7 +91,7 @@ function Search() {
       const data = await res.json();
       const list = data.results ?? [];
       setSearchResults(list);
-
+      setSearches((s) => s + 1);
       const messages: string[] = (data.errors ?? []).map(
         (er: { source: string; message: string }) =>
           `${er.source}: ${er.message}`
@@ -95,27 +107,72 @@ function Search() {
     }
   }
 
-  useEffect(() => {
-    const controller = new AbortController();
-    (async () => {
-      try {
-        const disciplines = await fetch('http://localhost:3000/disciplines');
-        setDisciplines(await disciplines.json());
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
-          setError(err instanceof Error ? err.message : 'Something went wrong');
-          setDisciplines([]);
-        }
-      }
-    })();
-
-    return controller.abort();
-  }, []);
-
   const resultsList = useMemo(
     () => sorted.map((re) => <Result key={`${re.source}-${re.id}`} {...re} />),
     [sorted]
   );
+
+  function sleep(ms: number, signal: AbortSignal) {
+    return new Promise<void>((resolve, reject) => {
+      const id = setTimeout(resolve, ms);
+      signal.addEventListener(
+        'abort',
+        () => {
+          clearTimeout(id);
+          reject(new DOMException('Aborted', 'AbortError'));
+        },
+        { once: true }
+      );
+    });
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    (async () => {
+      const base = import.meta.env.PROD
+        ? import.meta.env.VITE_API_PROD_URL
+        : import.meta.env.VITE_API_URL;
+
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        try {
+          const response = await fetch(`${base}/disciplines`, {
+            signal: controller.signal,
+          });
+
+          if (!response.ok) {
+            throw new Error(`Request failed (${response.status})`);
+          }
+
+          setDisciplines(await response.json());
+          return;
+        } catch (err) {
+          if (controller.signal.aborted) return;
+
+          const isLastAttempt = attempt === MAX_ATTEMPTS - 1;
+          if (isLastAttempt) {
+            setError(
+              err instanceof Error
+                ? err.message == 'Failed to fetch'
+                  ? 'Check your device connection'
+                  : err.message
+                : 'Something went wrong'
+            );
+            setDisciplines([]);
+            return;
+          }
+
+          try {
+            await sleep(RETRY_DELAYS[attempt], controller.signal);
+          } catch {
+            return;
+          }
+        }
+      }
+    })();
+
+    return () => controller.abort();
+  }, []);
 
   return (
     <div>
@@ -126,34 +183,45 @@ function Search() {
         <div className="px-2 py-2 m-4 shadow-md md:rounded-md rounded-xl  md:w-[70vw] w-[90vw] mx-auto flex justify-start bg-white align-items-center border-[0.8px] border-gray-200">
           <IoSearchOutline className="my-auto mx-2" />
           <input
-            placeholder="One small step for man ..."
+            placeholder="A Study of ..."
             className="px-4 py-3 w-[80%] focus:outline-none"
             value={searchStr}
             onChange={(e) => setSearchStr(e.target.value)}
           />
 
           <button
-            className="rounded-md text-white bg-[#0f172a] flex items-center py-3 px-4 font-grotesk ml-auto"
+            className="rounded-md text-white bg-[#0f172a] flex items-center py-3 px-4 font-grotesk ml-auto hover:bg-[#1e293b] transition-colors"
             type="submit"
+            disabled={loading}
           >
-            Search <FaArrowRight className="mx-2" />
+            {!loading ? (
+              <>
+                Search <FaArrowRight className="mx-2" />
+              </>
+            ) : (
+              <>
+                Searching... <TbLoader4 className="animate-spin mx-2" />
+              </>
+            )}
           </button>
         </div>
-        <div className="flex justify-around w-[80vw] max-w-175 flex-wrap gap-2 md:gap-0 mx-auto font-grotesk">
+        <div className="flex justify-around w-[80vw] md:max-w-200 max-w-175 flex-wrap gap-4 md:gap-0 mx-auto font-grotesk">
           <div ref={eraRef} className="relative mt-4">
             <button
               type="button"
               aria-haspopup="true"
               aria-expanded={eraOpen}
               onClick={() => setEraOpen((o) => !o)}
-              className="bg-white px-4 py-1 rounded-3xl border-gray-300 border"
+              className="bg-white px-4 py-2 rounded-3xl border-gray-300 border flex items-center justify-between gap-2 w-44 shrink-0"
             >
-              <span className="text-gray-400 mr-2">Era:</span>
-              {allEras
-                ? 'All eras'
-                : singleYear
-                  ? range[0]
-                  : `${range[0]} - ${range[1] === currentYear ? 'Now' : range[1]}`}
+              <span className="text-gray-400">Era:</span>
+              <span className="whitespace-nowrap tabular-nums text-right">
+                {allEras
+                  ? 'All eras'
+                  : singleYear
+                    ? range[0]
+                    : `${range[0]} - ${range[1] === currentYear ? 'Now' : range[1]}`}
+              </span>
             </button>
 
             {eraOpen && (
@@ -168,51 +236,99 @@ function Search() {
                     setAllEras(false);
                   }}
                 />
-                <div className="mt-3 flex min-h-10 items-center justify-center rounded-b-xl bg-[#f8f9ff]">
-                  <input
-                    type="checkbox"
-                    id="allEra"
-                    checked={allEras}
-                    onChange={(e) => {
-                      setAllEras(e.target.checked);
-                      setRange([minYear, currentYear]);
-                      setSingleYear(false);
-                    }}
-                  />
-                  <label htmlFor="allEra" className="pl-2">
-                    All Eras
-                  </label>
-                  <input
-                    type="checkbox"
-                    id="singleYear"
-                    className="pl-2"
-                    checked={singleYear}
-                    onClick={() => {
-                      setSingleYear(!singleYear);
-                      setAllEras(false);
-                    }}
-                  />
-                  <label htmlFor="singleYear">Single Year</label>
+                <div className="mt-3 flex gap-2 min-h-10 items-center justify-center rounded-b-xl bg-[#f8f9ff]">
+                  <div className="flex justify-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="allEra"
+                      checked={allEras}
+                      onChange={(e) => {
+                        setAllEras(e.target.checked);
+                        setRange([minYear, currentYear]);
+                        setSingleYear(false);
+                      }}
+                      className="checkbox relative peer shrink-0"
+                    />
+                    <label htmlFor="allEra" className="">
+                      All Eras
+                    </label>
+                    <svg
+                      className="
+                        absolute 
+                        w-4 h-1 mt-1
+                        hidden peer-checked:block pointer-events-none text-white ml-auto"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+
+                  <div className="flex gap-2 justify-center">
+                    <input
+                      type="checkbox"
+                      id="singleYear"
+                      className="pl-2 checkbox"
+                      checked={singleYear}
+                      onClick={() => {
+                        setSingleYear(!singleYear);
+                        setAllEras(false);
+                      }}
+                    />
+                    <label htmlFor="singleYear">Single Year</label>
+                    <svg
+                      className="
+                            absolute 
+                            w-4 h-4 mt-1
+                            hidden peer-checked:block pointer-events-none text-white ml-auto"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
                 </div>
               </div>
             )}
           </div>
-          <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border mt-4">
+          <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border gap-2 mt-4 flex items-center">
             <input
               type="checkbox"
               id="peer-review"
-              className="text-black bg-black"
+              className="text-black bg-black checkbox shrink-0 relative peer"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setArOnly(e.target.checked);
               }}
               checked={arOnly}
             />
-            {/* checkbox 'currently bugged and not storing properly */}
-            <label htmlFor="peer-review" className="pl-2">
-              Articles Only
-            </label>
+            <label htmlFor="peer-review">Articles Only</label>
+            <svg
+              className="
+                absolute 
+                w-4 h-4 mt-1
+                hidden peer-checked:block pointer-events-none text-white ml-auto"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
           </div>
-          <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border mt-4">
+          <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border mt-4 flex items-center">
             <label htmlFor="discipline" className="text-gray-400 mr-4">
               Discipline:
             </label>
@@ -222,12 +338,19 @@ function Search() {
               className="focus:border-none options"
               onChange={(e) => setDiscipline(e.target.value)}
             >
-              {disciplines.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
+              {disciplines.length == 0 ? (
+                <p className="w-55 p-2 text-red-500">
+                  You've been disconnected from the server. Check your
+                  connection and reload the page
+                </p>
+              ) : (
+                disciplines?.map((d) => (
+                  <option key={d.toLowerCase()}>{d}</option>
+                ))
+              )}
             </select>
           </div>
-          <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border mt-4">
+          <div className="bg-white px-4 py-1 rounded-3xl border-gray-300 border mt-4 flex items-center">
             <label htmlFor="source" className="text-gray-400 mr-4">
               Source:
             </label>
@@ -251,8 +374,10 @@ function Search() {
           className="flex justify-between md:w-200 md:max-w-[70vw] w-[90vw] mx-auto font-grotesk mt-6 mb-4 border-b border-b-gray-200"
         >
           <p className="text-wrap">
-            {searchResults.length} materials found across{' '}
-            {source == 'All' ? 'all sources' : `the  ${source}`}
+            {searches > 0
+              ? `${searchResults.length} materials found across sources
+              {${source} == 'All' ? 'all sources' : the  ${source}}`
+              : 'Make a search!'}
           </p>
           <span>
             <label htmlFor="sortBy" className=" text-gray-400 text-sm mr-4">
@@ -281,12 +406,18 @@ function Search() {
         </div>
         <div
           id="pagination"
-          className="flex justify-between align-center md:w-200 md:max-w-[70vw] w-[90vw] mx-auto font-grotesk text-gray-500 text-xs mt-2 mb-6"
+          className={
+            searches && resultsList.length
+              ? 'flex justify-between align-center md:w-200 md:max-w-[70vw] w-[90vw] mx-auto font-grotesk text-gray-500 text-xs mt-2 mb-6'
+              : 'hidden'
+          }
         >
           <p className="text-wrap text-xs">
             {searchResults.length == 0
-              ? 'No results yet'
-              : `Page ${page} of ${searchResults.length} results`}
+              ? searches === 0
+                ? ''
+                : 'No results found'
+              : `Page ${page} of ${searchResults.length % 20} pages`}
           </p>
           <div className="flex gap-2">
             <button

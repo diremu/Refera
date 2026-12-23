@@ -90,39 +90,53 @@ The frontend dev server proxies `/auth`, `/user`, `/search` and `/disciplines` t
 
 ## Deployment
 
-Both apps deploy cleanly to [Render](https://render.com) using the committed
-[`render.yaml`](render.yaml) blueprint.
+The API runs as a Node web service on [Render](https://render.com) and the
+frontend is a static Vite build on [Vercel](https://vercel.com).
 
-### One-time setup
+### Backend (Render)
 
 1. Push this repository to GitHub.
-2. In Render, choose **New → Blueprint**, select the repo, and apply it. Render
-   creates two services:
-   - `refera-api` — Node web service (root `backend`)
-   - `refera-web` — static site (root `frontend`)
-3. Fill in the values Render prompts for:
+2. In Render, create a **Web Service** with:
+   - Root directory: `backend`
+   - Build command: `npm ci --include=dev && npm run build`
+   - Start command: `npm start`
+   - Health check path: `/health`
+   - `NODE_VERSION=24`
+3. Set these environment variables:
    - `MONGODB_URI` — your MongoDB Atlas connection string. In Atlas, allow
      Render's IPs (or `0.0.0.0/0` for a hobby project).
-   - `CORS_ORIGIN` — the static site URL, e.g. `https://refera-web.onrender.com`
-   - `VITE_API_URL` — the API URL, e.g. `https://refera-api.onrender.com`
+   - `JWT_SECRET` — a long random string.
+   - `CORS_ORIGIN` — the Vercel production URL, e.g.
+     `https://refera.vercel.app`. Comma-separate multiple origins.
    - `SERPAPI_KEY`, `OPENALEX_KEY`, `OPENALEX_API`, `BODLEIAN_API`,
      `EMAILJS_PRIVATE_KEY`, `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`
-   - `JWT_SECRET` is generated automatically by the blueprint.
-4. Deploy the API first, then the static site. `VITE_API_URL` is baked into the
-   frontend bundle at build time.
-5. Redeploy the API after changing `CORS_ORIGIN`, and the frontend after
-   changing `VITE_API_URL`.
+     (the EmailJS variables are optional; signup still succeeds without them).
+
+### Frontend (Vercel)
+
+1. Import the repo and set **Root Directory** to `frontend`.
+2. Add `VITE_API_PROD_URL` (the Render API URL, e.g.
+   `https://refera-wugi.onrender.com`) under **Project Settings → Environment
+   Variables** for Production.
+3. Deploy. `frontend/vercel.json` configures the Vite output and rewrites every
+   path to `index.html` so React Router deep links work. A root-level
+   `vercel.json` provides the same build if the project is rooted at the repo
+   instead.
+
+`VITE_API_PROD_URL` is baked into the bundle at build time, so redeploy the
+frontend after changing it. Redeploy the API after changing `CORS_ORIGIN`, and
+make sure `CORS_ORIGIN` exactly matches the Vercel origin (including the scheme
+and no trailing slash).
 
 ### Deployment notes
 
 - `NODE_ENV=production` switches the session cookie to `Secure` +
   `SameSite=None`, so login works when the frontend and API are on different
-  domains. Both must be served over HTTPS (Render does this automatically).
+  domains. Both must be served over HTTPS (Vercel and Render do this
+  automatically).
 - The API build runs `npm ci --include=dev && npm run build` because TypeScript
   is a devDependency. Without `--include=dev`, `NODE_ENV=production` would
   skip `tsc` and no `dist/` output would be produced.
-- The static site rewrites every path to `/index.html` so React Router deep
-  links work.
 - Health check: `GET /health` returns `{ "ok": true }`.
 
 ## API
@@ -189,9 +203,11 @@ Successful auth responses look like:
 ## Roadmap
 
 - [ ] Pagination across all sources
-- [ ] Startup validation of required environment variables
+- [x] Startup validation of required environment variables
 - [ ] Tests for the adapters and deduplication
 - [x] Creation of User Profiles and Storage in a Database
+- [ ] Adding OTP for users to have a more secure login
+- [ ] Add Google OAuth and another signin provider for easier access 
 
 ## Contributing
 

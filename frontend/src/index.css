@@ -76,9 +76,73 @@ p {
   appearance: base-select;
 }
 
-::picker(select) {
+select::picker(select) {
   appearance: base-select;
   border-radius: 8px;
   padding: 4px 10px;
   margin: 12px -10px;
+  border: 4px solid #d1d5dc;
+  scroll-behavior: smooth;
+  opacity: 0;
+  transition: opacity 0.4s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+}
+
+select:focus {
+  outline: 1px solid black;
+}
+
+select:open::picker(select) {
+  opacity: 1;
+}
+
+@starting-style {
+  select:open::picker(select) {
+    opacity: 0;
+  }
+}
+
+select::picker-icon {
+  transition: rotate 0.3s ease;
+}
+
+select:open::picker-icon {
+  rotate: 180deg;
+}
+
+
+option {
+  padding: 2px 0;
+  outline: none;
+  border-bottom: 1px solid #d1d5dc;
+}
+
+option:hover {
+  background: #ccd4e7;
+  border-radius: 4px ;
+}
+
+option:last-child {
+  border-bottom: none;
+}
+
+option:checked {
+  font-weight: 600;
+  background: #a3b8e7;
+  border-radius: 4px;  
+}
+
+.checkbox {
+  appearance: none;
+  border: 1.5px solid black;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  border-radius: 6px;
+  padding: 4px 2px;
+  margin-top: 1px;
+}
+
+.checkbox:checked {
+  background: #0f172a;
+  border: none;
 }

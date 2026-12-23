@@ -27,13 +27,11 @@ export default function RangeYearSlider({
 }: Props) {
   const [start, end] = value;
   const ratio = (year: number) => (year - min) / (max - min);
-
-  // the fill is one full-width bar, positioned and sized with transform only
   const fillOffset = singleYear ? 0 : ratio(start);
   const fillSize = singleYear ? 0 : ratio(end) - ratio(start);
 
   return (
-    <div className="px-3 pt-3 font-grotesk">
+    <div className="px-3 pt-3 font-grotesk mx-auto">
       <div className="flex justify-between text-sm font-medium">
         {singleYear ? (
           <span className="mx-auto">{start}</span>

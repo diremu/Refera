@@ -1,7 +1,6 @@
 import { FaArrowRight, FaGoogle, FaRedditAlien } from 'react-icons/fa';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthNavbar from '../components/AuthNavbar';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectUserLoading, signInUser } from '../store/userSlice';
 
@@ -15,11 +14,27 @@ function Signin() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const loading = useAppSelector(selectUserLoading);
+  const [prevDetails, setPrevDetails] = useState({email: '', password: ''})
+
+  const socialBtn =
+    'group w-[90%] flex items-center justify-center rounded-md border border-gray-300 bg-white p-2 ' +
+    'cursor-pointer transition duration-200 ease-out ' +
+    'hover:-translate-y-0.5 hover:border-gray-400 hover:bg-gray-50 hover:shadow-md ' +
+    'active:translate-y-0 active:scale-[0.98] active:shadow-none ' +
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f172a]/40 ' +
+    'motion-reduce:transition-none motion-reduce:transform-none';
+
+  const socialIcon = 'transition-transform duration-200 group-hover:scale-110';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-
+    if (prevDetails.email === formData.email && prevDetails.password === formData.password) {
+      setError('Check your password or email again.')
+      setTimeout(() => {
+        setError('')
+      }, 5000)
+      return;
+    }
     try {
       await dispatch(
         signInUser({
@@ -28,16 +43,20 @@ function Signin() {
           remember: formData.signin_session,
         })
       ).unwrap();
-      navigate('/profile');
+      navigate('/');
     } catch (err) {
       setError(err?.message || 'Could not sign in. Try again.');
+    } finally {
+      setPrevDetails({email: formData.email, password: formData.password})
+      setTimeout(() => {
+        setError('')
+      }, 5000)
     }
   };
 
   return (
     <div>
-      <AuthNavbar />
-      <div className="mx-4 my-8 max-w-125 md:mx-auto p-6 border-[1.5px] bg-white border-solid border-gray-300 rounded-md flex flex-col items-center justify-center">
+      <div className="my-8 max-w-125 mx-auto p-6 border-[1.5px] bg-white border-solid border-gray-300 rounded-md flex flex-col items-center justify-center">
         <form onSubmit={handleSubmit} className="w-full">
           <div id="headers" className="mb-4">
             <h1 className="font-bold text-left md:text-4xl">
@@ -48,7 +67,6 @@ function Signin() {
               references at your fingertips.
             </p>
           </div>
-
           {error && (
             <p
               role="alert"
@@ -57,22 +75,23 @@ function Signin() {
               {error}
             </p>
           )}
+          <div
+            id="quick-signin"
+            className="w-full flex flex-col gap-2 items-center"
+          >
+            <button id="google-signup" type="button" className={socialBtn}>
+              <FaGoogle
+                className={`${socialIcon} group-hover:text-[#4285F4]`}
+              />
+              <span className="ml-2 font-semibold">Sign in with Google</span>
+            </button>
 
-          <div id="quick-signin" className="w-full flex flex-col gap-2">
-            <div
-              id="google-signup"
-              className="border border-gray-300 rounded-md p-2 flex justify-center items-center w-[90%]"
-            >
-              <FaGoogle />
-              <span className="ml-2 font-semibold">Sign up with Google</span>
-            </div>
-            <div
-              id="reddit-signup"
-              className="border border-gray-300 rounded-md p-2 flex justify-center items-center w-[90%]"
-            >
-              <FaRedditAlien />
-              <span className="ml-2 font-semibold">Sign up with Reddit</span>
-            </div>
+            <button id="reddit-signup" type="button" className={socialBtn}>
+              <FaRedditAlien
+                className={`${socialIcon} group-hover:text-[#FF4500]`}
+              />
+              <span className="ml-2 font-semibold">Sign in with Reddit</span>
+            </button>
           </div>
           <div className="flex w-full items-center gap-4 my-4">
             <span className="h-px flex-1 bg-gray-300" />
@@ -113,27 +132,47 @@ function Signin() {
                   setFormData({ ...formData, password: e.target.value })
                 }
                 className="border border-gray-300 rounded-md p-2 placeholder:px-2"
+                maxLength={20}
+                minLength={8}
                 required
               />
             </div>
-            <div className="flex w-full items-start gap-2 text-gray-700">
-              <input
-                type="checkbox"
-                id="signin_session"
-                checked={formData.signin_session}
-                onChange={(e) =>
-                  setFormData({ ...formData, signin_session: e.target.checked })
-                }
-                className="mt-1 h-4 w-4 shrink-0"
-              />
-              <div>
-                <label htmlFor="signin_session" className="text-left leading-5">
+            <div>
+              <div className="flex w-full items-start gap-2 text-gray-700">
+                <input
+                  type="checkbox"
+                  id="signin_session"
+                  checked={formData.signin_session}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      signin_session: e.target.checked,
+                    })
+                  }
+                  className="mt-1 h-4 w-4 shrink-0 checkbox relative peer"
+                />
+                <label htmlFor="signin_session" className="font-semibold">
                   Keep me signed in
                 </label>
-                <p className="text-sm leading-5">
-                  Stay signed in on this device for 30 days.
-                </p>
+                <svg
+                  className="
+                  absolute 
+                  w-4 h-4 mt-1
+                  hidden peer-checked:block pointer-events-none text-white ml-auto"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
               </div>
+              <p className="text-sm leading-5 text-left ml-6">
+                Stay signed in on this device for 30 days.
+              </p>
             </div>
             <button
               type="submit"

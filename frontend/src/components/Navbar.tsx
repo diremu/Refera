@@ -1,11 +1,11 @@
 import { IoIosNotifications } from 'react-icons/io';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { selectUser, selectIsAuthenticated } from '../store/userSlice';
 import type { User } from '../shared/types';
 
-function Navbar() {
+function Navbar({ children }: { children?: ReactNode }) {
   const [active, setActive] = useState<'search' | 'passage' | 'workbench'>(
     'search'
   );
@@ -15,24 +15,24 @@ function Navbar() {
 
   return (
     <>
-      <nav className="px-4 md:px-12 py-2 flex justify-between items-center w-full border-b-[1.5px] border-gray-200">
-        <div className="flex items-center space-x-4 h-20">
+      <nav className="px-4 lg:px-8 xl:px-12 py-2 flex justify-between items-center w-full border-b-[1.5px] border-gray-200">
+        <div className="flex min-w-0 items-center h-20">
           <Link to="/" id="title-bar" className="flex items-center space-x-2">
             <img
               src="/popup-bg.jpg"
-              className="w-10 h-10 rounded-md"
+              className="w-10 h-10 shrink-0 rounded-md"
               alt="Refera Logo"
             />
-            <h1 className="font-newsreader text-4xl py-0 pr-2 text-[#0f172a]">
+            <h1 className="font-newsreader text-4xl whitespace-nowrap py-0 pr-2 text-[#0f172a]">
               Refera
             </h1>
-            <span className="font-jbmono text-[#64748b] text-center uppercase md:text-[14px] text-[12px]">
+            <span className="hidden lg:inline font-jbmono text-[#64748b] text-center uppercase text-[12px] whitespace-nowrap">
               Reference Finder
             </span>
           </Link>
         </div>
 
-        <ul className="hidden md:flex items-center space-x-4 font-grotesk h-full list-none">
+        <ul className="hidden xl:flex items-center gap-2 font-grotesk h-full list-none">
           <li
             className={`cursor-pointer text-wrap hover:bg-[#f1f5f9] text-[#64748b] hover:text-[#1e293b] h-full flex items-center text-[18px] text-center transition-colors duration-150 rounded-md px-3 py-2 ${active === 'search' ? 'bg-[#eff4ff] text-[#0f172a] font-semibold' : ''}`}
             onClick={() => {
@@ -56,8 +56,8 @@ function Navbar() {
           </li>
         </ul>
 
-        <div>
-          <ul className="flex items-center space-x-4">
+        <div className="shrink-0">
+          <ul className="flex items-center gap-2 sm:gap-4">
             <li>
               <button
                 aria-label="Notifications"
@@ -85,7 +85,7 @@ function Navbar() {
               ) : (
                 <Link
                   to="/signin"
-                  className="py-2 px-4 bg-[#000722] text-white text-sm font-semibold font-grotesk rounded-md hover:bg-[#1e293b] transition-colors"
+                  className="py-2 md:px-4 px-2 bg-[#000722] text-white text-sm font-semibold font-grotesk rounded-md hover:bg-[#1e293b] transition-colors"
                 >
                   Sign In
                 </Link>
@@ -94,8 +94,9 @@ function Navbar() {
           </ul>
         </div>
       </nav>
+      {children}
     </>
   );
 }
 
-export default Navbar;
+export { Navbar };
