@@ -76,18 +76,39 @@ p {
   appearance: base-select;
 }
 
-::picker(select) {
+select::picker(select) {
   appearance: base-select;
   border-radius: 8px;
   padding: 4px 10px;
   margin: 12px -10px;
   border: 4px solid #d1d5dc;
-  scrolling-behavior: smooth;
+  scroll-behavior: smooth;
+  opacity: 0;
+  transition: opacity 0.4s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
 }
 
 select:focus {
-  outline: 2px solid black;
+  outline: 1px solid black;
 }
+
+select:open::picker(select) {
+  opacity: 1;
+}
+
+@starting-style {
+  select:open::picker(select) {
+    opacity: 0;
+  }
+}
+
+select::picker-icon {
+  transition: rotate 0.3s ease;
+}
+
+select:open::picker-icon {
+  rotate: 180deg;
+}
+
 
 option {
   padding: 2px 0;
