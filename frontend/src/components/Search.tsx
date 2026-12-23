@@ -107,6 +107,11 @@ function Search() {
     }
   }
 
+  const resultsList = useMemo(
+    () => sorted.map((re) => <Result key={`${re.source}-${re.id}`} {...re} />),
+    [sorted]
+  );
+
   function sleep(ms: number, signal: AbortSignal) {
     return new Promise<void>((resolve, reject) => {
       const id = setTimeout(resolve, ms);
@@ -120,6 +125,7 @@ function Search() {
       );
     });
   }
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -146,7 +152,11 @@ function Search() {
           const isLastAttempt = attempt === MAX_ATTEMPTS - 1;
           if (isLastAttempt) {
             setError(
-              err instanceof Error ? err.message : 'Something went wrong'
+              err instanceof Error
+                ? err.message == 'Failed to fetch'
+                  ? 'Check your device connection'
+                  : err.message
+                : 'Something went wrong'
             );
             setDisciplines([]);
             return;
@@ -163,11 +173,6 @@ function Search() {
 
     return () => controller.abort();
   }, []);
-
-  const resultsList = useMemo(
-    () => sorted.map((re) => <Result key={`${re.source}-${re.id}`} {...re} />),
-    [sorted]
-  );
 
   return (
     <div>
@@ -200,7 +205,7 @@ function Search() {
             )}
           </button>
         </div>
-        <div className="flex justify-around w-[80vw] max-w-175 flex-wrap gap-2 md:gap-0 mx-auto font-grotesk">
+        <div className="flex justify-around w-[80vw] md:max-w-200 max-w-175 flex-wrap gap-4 md:gap-0 mx-auto font-grotesk">
           <div ref={eraRef} className="relative mt-4">
             <button
               type="button"
@@ -336,7 +341,7 @@ function Search() {
               {disciplines.length == 0 ? (
                 <p className="w-55 p-2 text-red-500">
                   You've been disconnected from the server. Check your
-                  connection
+                  connection and reload the page
                 </p>
               ) : (
                 disciplines?.map((d) => (

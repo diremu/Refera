@@ -16,7 +16,6 @@ import {
   saveProfile,
   signOutUser,
 } from '../store/userSlice';
-import AuthNavbar from '../components/AuthNavbar.tsx';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 const UserProfile = () => {
@@ -86,7 +85,6 @@ const UserProfile = () => {
   if (!hydrated && loading && !user) {
     return (
       <div className="min-h-screen bg-[#f8fafc]">
-        <AuthNavbar />
         <div className="max-w-md mx-auto mt-16 p-8 text-center font-grotesk text-[#64748b]">
           Restoring your session…
         </div>
@@ -97,7 +95,6 @@ const UserProfile = () => {
   if (!isAuthenticated || !user) {
     return (
       <div className="min-h-screen bg-[#f8fafc]">
-        <AuthNavbar />
         <div className="max-w-md mx-auto mt-16 p-8 bg-white border border-gray-300 rounded-lg shadow-sm text-center font-grotesk">
           <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-500">
             <FaSignOutAlt className="w-8 h-8" />
@@ -128,9 +125,6 @@ const UserProfile = () => {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] pb-12 font-grotesk">
-      {/* Top Navbar */}
-      <AuthNavbar />
-
       <main className="max-w-4xl mx-auto px-4 mt-8">
         {savedSuccess && (
           <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md flex items-center gap-3">

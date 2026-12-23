@@ -2,7 +2,6 @@ import { FaGoogle, FaRedditAlien, FaArrowRight } from 'react-icons/fa';
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthNavbar from '../components/AuthNavbar.tsx';
 import { selectUserLoading, signUpUser } from '../store/userSlice';
 
 const Signup = () => {
@@ -57,7 +56,6 @@ const Signup = () => {
 
   return (
     <>
-      <AuthNavbar />
       <div className="mx-4 my-8 max-w-125 self-center p-6 border-[1.5px] bg-white border-solid border-gray-300 rounded-md flex flex-col items-center justify-center">
         <form onSubmit={handleSubmit} className="w-full">
           <div id="headers" className="mb-4">

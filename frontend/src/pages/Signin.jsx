@@ -1,7 +1,6 @@
 import { FaArrowRight, FaGoogle, FaRedditAlien } from 'react-icons/fa';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthNavbar from '../components/AuthNavbar.tsx';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectUserLoading, signInUser } from '../store/userSlice';
 
@@ -57,7 +56,6 @@ function Signin() {
 
   return (
     <div>
-      <AuthNavbar />
       <div className="my-8 max-w-125 mx-auto p-6 border-[1.5px] bg-white border-solid border-gray-300 rounded-md flex flex-col items-center justify-center">
         <form onSubmit={handleSubmit} className="w-full">
           <div id="headers" className="mb-4">

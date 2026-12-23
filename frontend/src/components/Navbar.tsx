@@ -1,11 +1,11 @@
 import { IoIosNotifications } from 'react-icons/io';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { selectUser, selectIsAuthenticated } from '../store/userSlice';
 import type { User } from '../shared/types';
 
-function Navbar() {
+function Navbar({ children }: { children?: ReactNode }) {
   const [active, setActive] = useState<'search' | 'passage' | 'workbench'>(
     'search'
   );
@@ -94,8 +94,9 @@ function Navbar() {
           </ul>
         </div>
       </nav>
+      {children}
     </>
   );
 }
 
-export default Navbar;
+export { Navbar };

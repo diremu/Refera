@@ -1,28 +1,45 @@
 import { useEffect } from 'react';
+import { Routes, Route, Outlet } from 'react-router-dom';
 import { useAppDispatch } from './store/hooks.js';
-import { Routes, Route } from 'react-router-dom';
 import { Home } from './Home.js';
 import Signin from './pages/Signin.jsx';
 import Signup from './pages/Signup.jsx';
 import UserProfile from './pages/UserProfile.jsx';
+import Works from './pages/Works.tsx';
 import { fetchCurrentUser } from './store/userSlice.js';
+import { Navbar } from './components/Navbar.tsx';
+import { AuthNavbar } from './components/AuthNavbar.tsx';
 import './App.css';
 
 function App() {
   const dispatch = useAppDispatch();
-
-  // Restore the session on load: the httpOnly cookie (kept across restarts
-  // when "Keep me signed in" was checked) is exchanged for the user profile.
   useEffect(() => {
     dispatch(fetchCurrentUser());
   }, [dispatch]);
 
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/signin" element={<Signin />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/profile" element={<UserProfile />} />
+      <Route
+        element={
+          <AuthNavbar>
+            <Outlet />
+          </AuthNavbar>
+        }
+      >
+        <Route path="/signin" element={<Signin />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/profile" element={<UserProfile />} />
+      </Route>
+      <Route
+        element={
+          <Navbar>
+            <Outlet />
+          </Navbar>
+        }
+      >
+        <Route path="/" element={<Home />} />
+        <Route path="/works/:type/:id" element={<Works />}  />
+      </Route>
     </Routes>
   );
 }
