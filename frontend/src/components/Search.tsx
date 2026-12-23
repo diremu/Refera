@@ -10,6 +10,54 @@ import { useDismiss } from '../hooks/useDismiss';
 const currentYear = new Date().getFullYear();
 const minYear = 1500;
 
+function apiBaseUrl() {
+  const base = import.meta.env.PROD
+    ? import.meta.env.VITE_API_PROD_URL
+    : import.meta.env.VITE_API_URL;
+  if (!base) throw new Error('The Refera API URL is not configured.');
+  return base.replace(/\/+$/, '');
+}
+
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${apiBaseUrl()}${path}`, init);
+  } catch (err) {
+    if ((err as { name?: string })?.name === 'AbortError') throw err;
+    throw new Error('Cannot reach the Refera API. Check your connection.');
+  }
+
+  const text = await res.text();
+  const contentType = res.headers.get('content-type') ?? '';
+  let data: unknown = null;
+  if (contentType.includes('json') || /^\s*[[{]/.test(text)) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+  }
+
+  if (!res.ok) {
+    const message =
+      data &&
+      typeof data === 'object' &&
+      'error' in data &&
+      typeof data.error === 'string'
+        ? data.error
+        : `Request failed with a status code of ${res.status}`;
+    throw new Error(message);
+  }
+
+  if (data === null) {
+    throw new Error(
+      'The Refera API returned an unexpected response. Please try again later.'
+    );
+  }
+
+  return data as T;
+}
+
 function Search() {
   const [searchStr, setSearchStr] = useState<string>('');
   const [lastQuery, setLastQuery] = useState<string>('');
@@ -65,36 +113,28 @@ function Search() {
           ? currentYear
           : range[1],
     };
+    const params = new URLSearchParams({
+      searchStr,
+      arOnly: String(arOnly),
+      discipline,
+      source,
+      page: String(page),
+    });
+    if (eraObject.yearStart !== null)
+      params.set('yearStart', String(eraObject.yearStart));
+    if (eraObject.yearEnd !== null)
+      params.set('yearEnd', String(eraObject.yearEnd));
     try {
-      const res = await fetch(
-        `${import.meta.env.PROD ? import.meta.env.VITE_API_PROD_URL : import.meta.env.VITE_API_URL}/search`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            searchStr,
-            arOnly,
-            eraObject,
-            discipline,
-            source,
-            page,
-          }),
-        }
-      );
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(
-          body.error ?? `Request failed with a status code of ${res.status}`
-        );
-      }
+      const data = await fetchJson<{
+        results?: ResultObject[];
+        errors?: { source: string; message: string }[];
+      }>(`/search?${params.toString()}`);
 
-      const data = await res.json();
       const list = data.results ?? [];
       setSearchResults(list);
       setSearches((s) => s + 1);
       const messages: string[] = (data.errors ?? []).map(
-        (er: { source: string; message: string }) =>
-          `${er.source}: ${er.message}`
+        (er) => `${er.source}: ${er.message}`
       );
       if (list.length === 0) messages.unshift('No results. Try another query.');
       setError(messages.join('\n'));
@@ -130,33 +170,20 @@ function Search() {
     const controller = new AbortController();
 
     (async () => {
-      const base = import.meta.env.PROD
-        ? import.meta.env.VITE_API_PROD_URL
-        : import.meta.env.VITE_API_URL;
-
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
         try {
-          const response = await fetch(`${base}/disciplines`, {
+          const health = await fetchJson<{ ok?: boolean }>('/health', {
             signal: controller.signal,
           });
-
-          if (!response.ok) {
-            throw new Error(`Request failed (${response.status})`);
-          }
-
-          setDisciplines(await response.json());
-          return;
+          if (!health?.ok) throw new Error('The Refera API is not healthy.');
+          break;
         } catch (err) {
           if (controller.signal.aborted) return;
 
           const isLastAttempt = attempt === MAX_ATTEMPTS - 1;
           if (isLastAttempt) {
             setError(
-              err instanceof Error
-                ? err.message == 'Failed to fetch'
-                  ? 'Check your device connection'
-                  : err.message
-                : 'Something went wrong'
+              err instanceof Error ? err.message : 'Something went wrong'
             );
             setDisciplines([]);
             return;
@@ -168,6 +195,18 @@ function Search() {
             return;
           }
         }
+      }
+
+      try {
+        const list = await fetchJson<string[]>('/disciplines', {
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted && Array.isArray(list)) {
+          setDisciplines(list);
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setError(err instanceof Error ? err.message : 'Something went wrong');
       }
     })();
 
