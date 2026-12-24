@@ -414,9 +414,9 @@ function Search() {
         >
           <p className="text-wrap">
             {searches > 0
-              ? `${searchResults.length} materials found across sources
-              {${source} == 'All' ? 'all sources' : the  ${source}}`
-              : 'Make a search!'}
+              ? `${searchResults.length} materials found across ${source == 'All' ? 'All sources' : `${source} adapter`}`
+              : 'Make a search!'
+            }
           </p>
           <span>
             <label htmlFor="sortBy" className=" text-gray-400 text-sm mr-4">
