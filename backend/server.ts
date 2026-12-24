@@ -82,6 +82,35 @@ const adapters: Record<string, Adapter> = {
   OpenAlex: openAlexSearch,
 };
 
+function queryString(value: unknown, fallback = ""): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return typeof raw === "string" ? raw : fallback;
+}
+
+function queryInt(value: unknown): number | null {
+  const raw = queryString(value).trim();
+  if (raw === "") return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? Math.trunc(parsed) : null;
+}
+
+function parseSearchForm(query: Record<string, unknown>): SearchForm {
+  const source = queryString(query.source, "All");
+  return {
+    searchStr: queryString(query.searchStr),
+    eraObject: {
+      yearStart: queryInt(query.yearStart),
+      yearEnd: queryInt(query.yearEnd),
+    },
+    arOnly: ["true", "1"].includes(queryString(query.arOnly).toLowerCase()),
+    discipline: queryString(query.discipline, "All") || "All",
+    source: (Object.hasOwn(adapters, source)
+      ? source
+      : "All") as SearchForm["source"],
+    page: Math.max(1, queryInt(query.page) ?? 1),
+  };
+}
+
 app.get("/", (_req, res) =>
   res.json({ name: "Refera API", ok: true, health: "/health" }),
 );
@@ -93,8 +122,8 @@ app.get("/disciplines", (_req, res) => {
 });
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
-app.post("/search", searchLimiter, async (req, res) => {
-  const form = req.body as SearchForm;
+app.get("/search", searchLimiter, async (req, res) => {
+  const form = parseSearchForm(req.query as Record<string, unknown>);
 
   if (!form.searchStr?.trim()) {
     return res.status(400).json({ error: "searchStr is required" });
