@@ -26,7 +26,7 @@ const Signup = () => {
 
   const socialIcon = 'transition-transform duration-200 group-hover:scale-110';
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
 
@@ -50,7 +50,14 @@ const Signup = () => {
       ).unwrap();
       navigate('/');
     } catch (err) {
-      setError(err?.message || 'Could not create your account. Try again.');
+      const message =
+        typeof err === 'object' &&
+        err !== null &&
+        'message' in err &&
+        typeof err.message === 'string'
+          ? err.message
+          : 'Could not create your account. Try again.';
+      setError(message);
     }
   };
 
@@ -180,20 +187,24 @@ const Signup = () => {
                   absolute 
                   w-4 h-4 mt-1
                   hidden peer-checked:block pointer-events-none text-white ml-auto"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <polyline points="20 6 9 17 4 12"></polyline>
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
             <button
               type="submit"
-              disabled={(!termsAccepted && formData.email && formData.password && formData.password) || loading}
+              disabled={
+                (!termsAccepted &&
+                  Boolean(formData.email && formData.password)) ||
+                loading
+              }
               className="w-full my-4 py-4 px-10 rounded-md bg-[#000722] font-semibold text-white flex gap-2 items-center font-grotesk justify-center disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>{loading ? 'Creating account…' : 'Create Account'}</span>

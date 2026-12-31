@@ -14,7 +14,7 @@ function Signin() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const loading = useAppSelector(selectUserLoading);
-  const [prevDetails, setPrevDetails] = useState({email: '', password: ''})
+  const [prevDetails, setPrevDetails] = useState({ email: '', password: '' });
 
   const socialBtn =
     'group w-[90%] flex items-center justify-center rounded-md border border-gray-300 bg-white p-2 ' +
@@ -26,13 +26,16 @@ function Signin() {
 
   const socialIcon = 'transition-transform duration-200 group-hover:scale-110';
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (prevDetails.email === formData.email && prevDetails.password === formData.password) {
-      setError('Check your password or email again.')
+    if (
+      prevDetails.email === formData.email &&
+      prevDetails.password === formData.password
+    ) {
+      setError('Check your password or email again.');
       setTimeout(() => {
-        setError('')
-      }, 5000)
+        setError('');
+      }, 5000);
       return;
     }
     try {
@@ -45,12 +48,19 @@ function Signin() {
       ).unwrap();
       navigate('/');
     } catch (err) {
-      setError(err?.message || 'Could not sign in. Try again.');
+      const message =
+        typeof err === 'object' &&
+        err !== null &&
+        'message' in err &&
+        typeof err.message === 'string'
+          ? err.message
+          : 'Could not sign in. Try again.';
+      setError(message);
     } finally {
-      setPrevDetails({email: formData.email, password: formData.password})
+      setPrevDetails({ email: formData.email, password: formData.password });
       setTimeout(() => {
-        setError('')
-      }, 5000)
+        setError('');
+      }, 5000);
     }
   };
 
