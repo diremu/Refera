@@ -8,7 +8,7 @@ function Footer() {
     'search'
   );
   return (
-    <footer className="w-full mt-8 border-t border-gray-200 p-2 md:p-8 flex justify-between items-center font-grotesk">
+    <footer className="w-full mt-8 border-t border-gray-200 p-2 md:p-8 flex justify-between items-center font-grotesk min-h-[80px]">
       <div className="md:block hidden">
         <p>Refera</p>
         <ul className="flex gap-4 text-gray-500 text-sm">
@@ -30,16 +30,6 @@ function Footer() {
           </li>
           <li
             className={`flex flex-col items-center ${
-              isActive === 'passage'
-                ? 'text-[#050608] '
-                : 'hover:text-gray-700 text-gray-500'
-            }`}
-            onClick={() => setIsActive('passage')}
-          >
-            <HiOutlineDocumentSearch /> Passages
-          </li>
-          <li
-            className={`flex flex-col items-center ${
               isActive === 'workbench'
                 ? 'text-[#050608]'
                 : 'hover:text-gray-700 text-gray-500'
@@ -48,7 +38,6 @@ function Footer() {
           >
             <BsBookshelf /> Workbench
           </li>
-          {/* <li><CiExport /> Export</li> */}
         </ul>
       </div>
     </footer>

@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { selectUser, selectIsAuthenticated } from '../store/userSlice';
+import Footer from './Footer'
 import type { User } from '../shared/types';
 
 function Navbar({ children }: { children?: ReactNode }) {
@@ -14,7 +15,7 @@ function Navbar({ children }: { children?: ReactNode }) {
   const navigate = useNavigate();
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col">
       <nav className="px-4 lg:px-8 xl:px-12 py-2 flex justify-between items-center w-full border-b-[1.5px] border-gray-200">
         <div className="flex min-w-0 items-center h-20">
           <Link to="/" id="title-bar" className="flex items-center space-x-2">
@@ -85,7 +86,7 @@ function Navbar({ children }: { children?: ReactNode }) {
               ) : (
                 <Link
                   to="/signin"
-                  className="py-2 md:px-4 px-2 bg-[#000722] text-white text-sm font-semibold font-grotesk rounded-md hover:bg-[#1e293b] transition-colors"
+                  className="py-2 md:px-4 px-2 bg-[var(--primary-color)] text-white text-sm font-semibold font-grotesk rounded-md hover:bg-[#1e293b] transition-colors"
                 >
                   Sign In
                 </Link>
@@ -95,7 +96,8 @@ function Navbar({ children }: { children?: ReactNode }) {
         </div>
       </nav>
       {children}
-    </>
+      <Footer />
+    </div>
   );
 }
 
