@@ -1,10 +1,9 @@
 import Search from './components/Search.tsx';
-import Footer from './components/Footer.tsx';
 
 function Home() {
   return (
     <div>
-      <main className="my-6 md:mx-auto mx-1 text-center">
+      <main className="my-6 md:mx-auto mx-2 text-center">
         <p className="font-jbmono text-[#64748b] uppercase">
           Academic Media Searcher
         </p>
@@ -17,7 +16,6 @@ function Home() {
         </p>
       </main>
       <Search />
-      <Footer />
     </div>
   );
 }

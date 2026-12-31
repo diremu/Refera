@@ -34,8 +34,7 @@ body {
   box-sizing: border-box;
 }
 
-h1,
-h2 {
+h1, h2, h3, h4, h5, h6 {
   font-family: 'Newsreader';
   font-weight: 500;
   color: var(--text-h);
@@ -48,7 +47,7 @@ h1 {
     margin: 10px 0;
   }
 }
-p {
+p, button {
   font-family: 'Hanken Grotesk';
   font-weight: 400;
 }
