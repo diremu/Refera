@@ -229,7 +229,7 @@ function Search() {
           />
 
           <button
-            className="rounded-md text-white bg-[#0f172a] flex items-center py-3 px-4 font-grotesk ml-auto hover:bg-[#1e293b] transition-colors"
+            className="rounded-md text-white bg-[var(--primary-color)] flex items-center py-3 px-4 font-grotesk ml-auto hover:bg-[var(--primary-color-hover)] active:bg-[var(--primary-color-pressed)] transition-colors"
             type="submit"
             disabled={loading}
           >
@@ -344,7 +344,7 @@ function Search() {
             <input
               type="checkbox"
               id="peer-review"
-              className="text-black bg-black checkbox shrink-0 relative peer"
+              className="text-black bg-(--primary-color) checkbox shrink-0 relative peer"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setArOnly(e.target.checked);
               }}
@@ -415,8 +415,7 @@ function Search() {
           <p className="text-wrap">
             {searches > 0
               ? `${searchResults.length} materials found across ${source == 'All' ? 'All sources' : `${source} adapter`}`
-              : 'Make a search!'
-            }
+              : 'Make a search!'}
           </p>
           <span>
             <label htmlFor="sortBy" className=" text-gray-400 text-sm mr-4">

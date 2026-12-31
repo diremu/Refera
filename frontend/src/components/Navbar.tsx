@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { selectUser, selectIsAuthenticated } from '../store/userSlice';
-import Footer from './Footer'
+import Footer from './Footer';
 import type { User } from '../shared/types';
 
 function Navbar({ children }: { children?: ReactNode }) {
@@ -86,7 +86,7 @@ function Navbar({ children }: { children?: ReactNode }) {
               ) : (
                 <Link
                   to="/signin"
-                  className="py-2 md:px-4 px-2 bg-[var(--primary-color)] text-white text-sm font-semibold font-grotesk rounded-md hover:bg-[#1e293b] transition-colors"
+                  className="py-2 md:px-4 px-2 bg-(--primary-color) text-white text-sm font-semibold font-grotesk rounded-md hover:bg-(--primary-color-hover) active:bg-(--primary-color-pressed) transition-colors"
                 >
                   Sign In
                 </Link>
