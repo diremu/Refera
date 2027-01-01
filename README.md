@@ -207,6 +207,9 @@ Successful auth responses look like:
 - [ ] Tests for the adapters and deduplication
 - [x] Creation of User Profiles and Storage in a Database
 - [ ] Adding OTP for users to have a more secure login
+- [ ] Improve first load time for the page
+- [ ] Complete works page
+- [ ] Add analytics to the site (leaning towards PostHog)
 - [ ] Add Google OAuth and another signin provider for easier access 
 
 ## Contributing

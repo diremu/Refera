@@ -35,7 +35,11 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: 'Newsreader';
   font-weight: 500;
   color: var(--text-h);
@@ -48,7 +52,9 @@ h1 {
     margin: 10px 0;
   }
 }
-p {
+
+p,
+button {
   font-family: 'Hanken Grotesk';
   font-weight: 400;
 }
@@ -84,7 +90,10 @@ select::picker(select) {
   border: 4px solid #d1d5dc;
   scroll-behavior: smooth;
   opacity: 0;
-  transition: opacity 0.4s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+  transition:
+    opacity 0.4s ease,
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
 }
 
 select:focus {
@@ -109,7 +118,6 @@ select:open::picker-icon {
   rotate: 180deg;
 }
 
-
 option {
   padding: 2px 0;
   outline: none;
@@ -118,7 +126,7 @@ option {
 
 option:hover {
   background: #ccd4e7;
-  border-radius: 4px ;
+  border-radius: 4px;
 }
 
 option:last-child {
@@ -128,7 +136,7 @@ option:last-child {
 option:checked {
   font-weight: 600;
   background: #a3b8e7;
-  border-radius: 4px;  
+  border-radius: 4px;
 }
 
 .checkbox {

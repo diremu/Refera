@@ -25,7 +25,9 @@ export interface SignUpInput {
   name?: string;
 }
 
-export type ProfileUpdates = Partial<Pick<User, 'username' | 'name' | 'email'>>;
+export type ProfileUpdates = Partial<
+  Pick<User, 'username' | 'name' | 'email' | 'role' | 'bio'>
+>;
 
 export interface ChangePasswordInput {
   currentPassword: string;

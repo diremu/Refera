@@ -37,12 +37,15 @@ const UserProfile = () => {
   const [saveError, setSaveError] = useState('');
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  const handleInputChange = (e) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const startEditing = () => {
+    if (!user) return;
     setSaveError('');
     setFormData({
       name: user.name,
@@ -54,7 +57,7 @@ const UserProfile = () => {
     setIsEditing(true);
   };
 
-  const handleSave = async (e) => {
+  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaveError('');
 
@@ -72,7 +75,14 @@ const UserProfile = () => {
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err) {
-      setSaveError(err?.message || 'Could not save your profile.');
+      const message =
+        typeof err === 'object' &&
+        err !== null &&
+        'message' in err &&
+        typeof err.message === 'string'
+          ? err.message
+          : 'Could not save your profile.';
+      setSaveError(message);
     }
   };
 
